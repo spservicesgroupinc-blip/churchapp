@@ -33,7 +33,7 @@ if (staging) {
 }
 const links = {
   directions: 'https://www.google.com/maps/dir/?api=1&destination=1370+S+Randolph+St+Garrett+IN+46738',
-  facebook: 'https://www.facebook.com/churchatgarrett/',
+  facebook: 'https://www.facebook.com/churchatgarrett/?ref=embed_page#',
   google: 'https://calendar.google.com/calendar/embed?src=churchatgarrett%40gmail.com&ctz=America%2FIndiana%2FIndianapolis',
   giving: 'https://app.faithteams.com/portal/desktop/give.html?c=811e6df5-5046-11ea-ac84-0a5ffbc0ff04',
   prayer: 'mailto:info@churchatgarrett.org?subject=Prayer%20request',
