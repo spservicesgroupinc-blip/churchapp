@@ -86,7 +86,7 @@ function drawer(current) {
       <div class="drawer-actions">${link('give',icon('heart')+'Give','btn','')}${login}</div>
       <div class="drawer-visit">
         <strong>Join us in Garrett</strong>
-        <div>Sunday at 10 AM · Wednesday at 6:30 PM</div>
+        <div>Sunday worship at 10 AM<br>Wednesday meal at 5:30 PM, followed by worship</div>
         ${link('directions',icon('pin')+'1370 S Randolph St','textlink','external')}
       </div>
     </div>
@@ -108,20 +108,29 @@ const directions=link('directions','Get Directions','textlink','external');
 const eyebrow=text=>`<div class="eyebrow">${text}</div>`;
 const services=[
   ['sun','Sunday Morning Service:','10:00 AM'],
-  ['moon','Wednesday Night Service:','6:30 PM']
+  ['moon','Wednesday meal','5:30 PM']
 ];
 function times() {
-  return `<section class="times" aria-label="Service times and location"><div class="wrap">
-    ${services.map(([sym,title,hour])=>`<a href="#calendar">${icon(sym)}<div><h2>${title}</h2>${hour}</div></a>`).join('')}
+  return `<section class="times" aria-label="Welcome and location"><div class="wrap">
+    <div class="greeting">${eyebrow(h.welcome)}<h2>${h.headline}</h2></div>
     <a target="_blank" rel="noopener" href="${links.directions}">${icon('pin')}<div><h2>${h.location} ${icon('external')}</h2>${h.street}, ${h.city}</div></a>
   </div></section>`;
 }
 const welcome = `<section class="hero">
   ${slides.map(([image,alt],i)=>`<img class="scenery${i?' second':''}" src="assets/${image}" alt="${alt}" aria-hidden="${i!==0}" fetchpriority="${i?'low':'high'}">`).join('')}
-  <div class="wrap"><div class="wordmark">Church at Garrett<span>A Community Church</span></div><div class="hero-copy">
-    ${eyebrow(h.welcome)}
-    <h1>${h.headline.replace(' you came!', ' <br><em>you came!</em>')}</h1>
-    <p>${h.introduction}</p>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs><filter id="logo-paper" color-interpolation-filters="sRGB">
+      <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -1.7 0 0 1.67" result="logo"/>
+      <feColorMatrix in="SourceGraphic" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.16 0 0.16 0 0" result="blueShade"/>
+      <feComposite in="blueShade" in2="logo" operator="atop"/>
+    </filter></defs>
+  </svg>
+  <div class="wrap"><div class="hero-logo"><img src="assets/logo.png" width="292" height="231" alt="Church at Garrett · A Community Church"></div><div class="hero-copy">
+    <h1>Worship <em>Times</em></h1>
+    <dl class="worship">
+      <div><dt>${icon('sun')}Sunday</dt><dd>Worship at <strong>10:00 AM</strong></dd></div>
+      <div><dt>${icon('moon')}Every Wednesday</dt><dd>Meal at <strong>5:30 PM</strong>, followed by worship</dd></div>
+    </dl>
     <div class="actions">${plan}${watch}</div>
   </div>
   <div class="controls" role="group" aria-label="Church photos">
@@ -142,7 +151,7 @@ const tasks=[['calendar','calendar','Calendar'],['watch','book','Sermons'],['min
 const community = `<section class="hub"><div class="wrap">${eyebrow('Church at Garrett  /  Indiana')}
   <div class="hub-intro"><h1>Life together.</h1><div class="actions">${plan}${watch}</div></div>
   <div class="hub-photo"><img src="assets/entrance.jpeg" alt="${slides[1][1]}">
-  <a href="#calendar"><span>Sundays at 10 AM</span> <span>Wednesdays at 6:30 PM</span> ${icon('arrow')}</a></div>
+  <a href="#calendar"><span>Sunday worship at 10 AM</span> <span>Wednesday meal at 5:30 PM, followed by worship</span> ${icon('arrow')}</a></div>
   </div></section>
   <nav class="wrap shortcuts" aria-label="Quick links">${tasks.map(([id,sym,title])=>link(id,icon(sym)+title,'task')).join('')}</nav>`;
 const paragraphs=parts=>parts.map(text=>`<p>${text}</p>`).join('');
@@ -176,7 +185,7 @@ const contactForm=`<form id="contact-form" hidden>
 const pages={
   visit:['Plan Your Visit',a.welcome,
     `<div class="visit-photo"><img src="assets/entrance.jpeg" alt="${slides[1][1]}"></div>
-    ${rows([[h.times,[h.sunday,h.wednesday],link('calendar','Calendar')],[h.location,[h.street,h.city,h.phone],directions],
+    ${rows([[h.times,[h.sunday,h.meal,h.wednesday],link('calendar','Calendar')],[h.location,[h.street,h.city,h.phone],directions],
     [a.expect,a.visit,link('contact',h.contact)],[m.children[0],m.children[1],link('ministries','More info')]])}`],
   about:[a.title,a.lead,
     `<div class="reading"><p>${a.intro}</p>${heading(a.beliefs,a.faith)}
@@ -193,7 +202,7 @@ const pages={
     [m.children[0],m.children.slice(1,3),link('https://answersingenesis.org/',m.children[3],'textlink','external')],
     [m.outreach[0],m.outreach[1],link('calendar',m.outreach[2])]])],
   calendar:[cal[0],cal[1],
-    `${link('google',cal[2],'btn','external')}${rows([[h.times,[h.sunday,h.wednesday],plan],[h.location,[h.street,h.city,h.phone],directions]])}`],
+    `${link('google',cal[2],'btn','external')}${rows([[h.times,[h.sunday,h.meal,h.wednesday],plan],[h.location,[h.street,h.city,h.phone],directions]])}`],
   watch:[media.title,media.lead,
     `<div class="reading"><p>${h.livestream}</p>${link('facebook','Facebook','btn','external')}</div>
     ${rows(media.items.map(([title,body,action],i)=>[title,body,link(['listen','sermons','facebook','facebook'][i],action)]))}`],
@@ -202,13 +211,28 @@ const pages={
     <h2 class="section-title">${au[4]}</h2>${mediaList(audio.slice(7),true)}${link('watch','Watch Online')}`],
   contact:[ct[0],h.invitation,
     rows([[ct[1],[ct[2],ct[3]],directions],[ct[4],[],link('phone',ct[5])],[ct[6],[],link('email',ct[7])]])+link('prayer','Request Prayer')+contactForm],
-  give:[g.title,g.lead,`<div class="reading"><p>${g.intro}</p><blockquote>${paragraphs(g.quote)}</blockquote>
-    ${link('giving',g.action,'btn','external')}<h2 class="section-title">${g.other}</h2>${paragraphs(g.body)}</div>`]
+  give:[g.title,g.lead,`<section class="giving">
+    <div class="giving-banner"><div class="wrap">
+      ${eyebrow(g.title)}
+      <h1>${g.lead.replace('your support!', '<em>your support!</em>')}</h1>
+      <div class="gift-action">${link('giving',icon('heart')+g.action,'btn','external')}<span>Opens FaithTeams in a new tab</span></div>
+    </div></div>
+    <div class="gift-intro wrap"><p>${g.intro}</p>
+      <figure><blockquote>${g.quote[0]} ${g.quote[1]}</blockquote><figcaption>${g.quote[2]}</figcaption></figure>
+    </div>
+    <div class="gift-details"><div class="wrap">
+      <h2>${g.other}</h2>
+      ${paragraphs(g.body.slice(0,3))}
+      <figure><figcaption>${g.body[3]}</figcaption><blockquote>${g.body[4]}</blockquote></figure>
+      ${paragraphs(g.body.slice(5))}
+      ${link('giving',icon('heart')+g.action,'btn','external')}
+    </div></div>
+  </section>`]
 };
 if(preview) {
   const views = {
     member: [
-      ['My week','Sunday worship at 10 AM and Wednesday service at 6:30 PM. Members could save other events here.'],
+      ['My week','Sunday worship at 10 AM. Every Wednesday, a meal at 5:30 PM is followed by worship.'],
       ['My groups','See updates and meeting details shared with your own fellowship groups.'],
       ['My account','Update contact details, choose reminders, and sign out of shared devices.']
     ],
@@ -236,7 +260,7 @@ function writePage(id, variant='welcome') {
   const page = pages[id];
   const title = page ? page[0] + ' · Church at Garrett' : 'Church at Garrett · A Community Church in Garrett, Indiana';
   const description = (page ? page[1] : h.introduction).replaceAll('&','&amp;').replaceAll('"','&quot;');
-  const content = page ? `<section class="interior wrap">${eyebrow('Church at Garrett')}<h1>${page[0]}</h1><p class="lead">${page[1]}</p>${page[2]}</section>` : {welcome, guide, community}[variant]+afterHero;
+  const content = id==='give' ? page[2] : page ? `<section class="interior wrap">${eyebrow('Church at Garrett')}<h1>${page[0]}</h1><p class="lead">${page[1]}</p>${page[2]}</section>` : {welcome, guide, community}[variant]+afterHero;
   const current = ['sermons','listen'].includes(id) ? 'watch' : id;
   const menu = header.replace(`href="#${current}"`,`aria-current="page" href="#${current}"`);
   const body = `<header>${menu}</header><noscript><nav class="plain-nav">${menuItems.map(([slug,name])=>link(slug,name,"","")).join("")}</nav></noscript>${drawer(current)}

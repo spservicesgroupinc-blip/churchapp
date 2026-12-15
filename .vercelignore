@@ -9,3 +9,5 @@ site/
 *.html
 /*.jpg
 assets/*.webp
+
+*.pdf

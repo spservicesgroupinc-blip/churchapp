@@ -270,8 +270,9 @@ header{position:fixed;inset:0 auto 0 0;width:var(--rail);background:#091e30;colo
 .rail :is(a,button):hover svg{transform:translateY(-3px)}
 .landing .hero{overflow:hidden}
 .landing .hero .wrap{padding-block:clamp(160px,12vw,230px) clamp(68px,6vw,110px);min-height:clamp(645px,51vw,880px)}
-.wordmark{position:absolute;top:48px;left:0;font:500 2rem/1.1 Newsreader,Georgia,serif;letter-spacing:-.04em}
-.wordmark span{display:block;margin-top:5px;font:550 .64rem/1.2 "DM Sans",sans-serif;letter-spacing:.235em;text-transform:uppercase}
+.hero-logo{position:absolute;top:20px;right:0;width:clamp(148px,14vw,192px);overflow:hidden}
+.landing .hero:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 340px 195px at 85% 8%,#faf6e9a8,transparent)}
+.hero-logo img{width:100%;height:auto;margin:-16% 0 -8%;clip-path:inset(0 0 0 1%);filter:url(#logo-paper)}
 .drawer-head button{display:grid;place-items:center;border-radius:50%;color:inherit}
 .drawer-head button .icon{width:23px;height:23px}
 #drawer .drawer-head{margin:0;background:white;color:var(--ink);padding:17px clamp(26px,4vw,54px)}
@@ -334,8 +335,8 @@ html:has(#drawer[open]){overflow:hidden}
   .landing .hero .wrap{min-height:clamp(540px,69svh,660px);padding-block:148px 88px}
   .landing .hero .scenery{object-position:72% center}
   .landing .hero .second{object-position:85% center}
-  .wordmark{top:32px;font-size:1.7rem}
-  .wordmark span{font-size:.55rem}
+  .hero-logo{top:18px;width:clamp(124px,39vw,158px)}
+  .landing .hero:before{background:radial-gradient(ellipse 215px 130px at 77% 8%,#faf6e9b5,transparent)}
   .landing .hero:after{background:linear-gradient(0deg,#071b30fa,#10253b97 58%,#12233325 80%,#0c223d69),linear-gradient(90deg,#081e3499,transparent)}
   .drawer-visit{font-size:.83rem}
   .drawer-content{padding-top:14px}
@@ -416,3 +417,48 @@ html:has(#drawer[open]){overflow:hidden}
   .hero h1{font-size:clamp(3.5rem,16vw,5rem)}
   .rows h2{overflow-wrap:anywhere}
 }
+.landing .hero h1{font-size:clamp(2.7rem,6.1vw,6.5rem);line-height:1.05;margin:0 0 22px}
+.worship{margin:0;max-width:480px}
+.worship>div{padding:18px 0;border-top:1px solid #ffffff54}
+.worship dt{display:flex;align-items:center;gap:14px;font:500 clamp(1.65rem,2.4vw,2.2rem)/1.15 Newsreader,Georgia,serif}
+.worship .icon{width:26px;height:26px;stroke-width:1.5;color:#ffcb9e}
+.worship dd{margin:5px 0 0 40px;font-size:clamp(1rem,1.32vw,1.2rem);line-height:1.45;text-wrap:pretty}
+.worship strong{white-space:nowrap}
+.landing .hero-copy .actions{margin-top:14px}
+.times .greeting h2{font-size:clamp(2rem,3vw,3rem);margin:12px 0 0}
+@media(max-width:760px){
+  .landing .hero .wrap{padding-top:124px}
+  .landing .hero h1{font-size:clamp(2.55rem,11.8vw,4.1rem);margin-bottom:16px}
+  .worship>div{padding:14px 0}
+  .times .greeting{padding:14px 0 22px;border-bottom:1px solid var(--rule)}
+}
+
+/* Giving */
+.giving-banner{background:linear-gradient(90deg,#071f32fa,#0b2338cb 40%,#11243638),url(assets/chapel.jpg) center 43% / cover;color:white;padding:clamp(62px,7vw,112px) 0}
+.giving-banner .eyebrow{color:#ffd3aa}
+.giving-banner h1{font-size:clamp(3rem,6.6vw,6.7rem);line-height:1;margin:28px 0 30px}
+.giving-banner em{display:block;font-weight:400}
+.gift-action{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-size:.92rem}
+.giving .btn{min-width:196px;min-height:56px;font-size:1.04rem}
+.giving-banner .btn{background:white;color:var(--ink)}
+.giving-banner .btn:hover{background:#ffe7d1}
+.giving-banner .heart{color:var(--red)}
+.gift-intro{display:grid;grid-template-columns:1.15fr 1fr;gap:7%;align-items:center;padding-block:clamp(44px,6vw,94px);max-width:1160px}
+.giving blockquote{margin:0;font:italic 400 clamp(1.45rem,2vw,2rem)/1.32 Newsreader,Georgia,serif}
+.giving figure{border-left:2px solid var(--red);padding-left:clamp(20px,3vw,48px)}
+.giving figcaption{display:block;text-align:left;color:var(--red);font-weight:700;padding-top:14px;height:auto}
+.gift-details{background:var(--paper);padding-block:clamp(48px,6vw,96px)}
+.gift-details .wrap{max-width:760px}
+.gift-details p{margin-top:1.25em}
+.gift-details p:nth-of-type(2){font-weight:700;color:var(--ink)}
+.gift-details figure{margin:36px 0}
+.gift-details figcaption{padding:0 0 14px}
+.gift-details blockquote{font-size:1.4rem}
+.gift-details .btn{margin-top:28px}
+@media(max-width:800px){
+ .gift-intro{grid-template-columns:1fr;gap:34px}
+ .giving-banner{background-position:70% center}
+ .giving-banner h1{font-size:clamp(2.7rem,13vw,4.6rem)}
+ .gift-action{flex-direction:column;align-items:start;gap:12px;font-size:.87rem}
+}
+@media(prefers-reduced-motion:no-preference){.giving-banner .wrap,.gift-intro{animation:lift .6s var(--ease-out) backwards}}
