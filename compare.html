@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Church at Garrett · Three homepage designs</title>
+<link rel="stylesheet" href="church.css">
+<style>
+body{background:#f6f4ef}
+.review{width:min(92%,1600px);margin:auto}
+.mast,.intro,.compare-links,.compare-links div,.map li,.pitch{display:flex;align-items:center;justify-content:space-between;gap:18px}
+.mast{height:90px;border-bottom:1px solid var(--rule)}
+.mast img{width:114px;clip-path:inset(0 0 0 1%);mix-blend-mode:multiply;margin-top:-9px}
+.mast a,.option strong{font-weight:700;font-size:.94rem}
+.mast a:hover,.map a:hover{text-decoration:underline}
+.mast span{margin-left:7px}
+.intro{padding-block:52px 34px;align-items:end}
+.intro h1{font-size:clamp(2.7rem,5vw,5.5rem);line-height:1.05;margin-top:19px}
+.switch{display:flex;gap:3px;background:#e4e4df;padding:4px;border-radius:9px}
+.switch button{padding:9px 20px;border-radius:6px;font-size:.92rem;font-weight:650;min-height:44px}
+.switch button[aria-pressed=true]{color:white;background:var(--ink)}
+.switch button:hover{color:var(--red)}
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:2vw}
+.option{display:flex;flex-direction:column;min-width:0}
+.option img{width:100%;box-shadow:0 4px 16px #0e2c4610;border:1px solid #0e2c4612}
+.option .shot{display:block;transition:transform .2s}
+.option .shot:hover{transform:translateY(-4px)}
+.option h2{font-size:clamp(1.8rem,2.5vw,2.7rem);margin:24px 0 10px;display:flex;align-items:baseline;gap:13px}
+.option strong{font-family:"DM Sans",sans-serif;color:var(--red);font-size:1rem;letter-spacing:0}
+.option p{font-size:1rem;margin-bottom:16px}
+.option .textlink{margin-top:auto}
+.mobile .shot{width:min(100%,292px);margin:auto}
+.mobile .shot img{border-radius:20px;border:6px solid var(--ink)}
+.pitch{background:var(--ink);color:white;margin-block:52px 0;padding:32px 4%;gap:6%}
+.pitch h2{font-size:2rem;flex:none}
+.pitch p{color:#f4f6fa;max-width:850px}
+#plan{padding:70px 0;display:grid;grid-template-columns:1fr 1.8fr;gap:8%}
+#plan h2{margin:20px 0}
+.map{margin:0;padding:0;list-style:none}
+.map li{align-items:baseline;padding:18px 0;border-block-start:1px solid var(--rule)}
+.map a{flex:0 0 30%;font-weight:700}
+.map li span{flex:1;color:var(--muted)}
+@media(max-width:1000px){.intro,.pitch{align-items:start;flex-direction:column}.choices{gap:16px}.option h2{font-size:1.5rem;gap:7px}.intro{padding-top:35px}#plan{grid-template-columns:1fr;gap:26px}}
+@media(max-width:780px){.review{width:88%}.choices{grid-template-columns:1fr;gap:44px}.option h2{font-size:2rem;margin-top:24px}.map li{display:block}.map li span{display:block;margin-top:6px}.pitch{padding:26px}.mast{height:80px}.mast img{width:98px}}
+@media(prefers-reduced-motion:reduce){.option .shot:hover{transform:none}}
+</style>
+</head>
+<body>
+<main class="review">
+  <div class="mast"><img src="assets/logo.png" alt="Church at Garrett"><a href="#plan">Site plan <span>↓</span></a></div>
+  <div class="intro"><div><div class="eyebrow">Church at Garrett · Website redesign</div><h1>Three ways to welcome visitors</h1></div>
+    <div class="switch" role="group" aria-label="Preview size"><button aria-pressed="true">Desktop</button><button aria-pressed="false">Mobile</button></div>
+  </div>
+  <div class="choices">
+    <article class="option">
+      <a class="shot" href="index.html"><img data-file="index" src="assets/index1440.webp" alt="Preview The Welcome with the church photo across the page"></a>
+      <h2><strong>A</strong> The Welcome</h2><p>A wide photo of the brick church opens with an invitation. Visitors can plan a visit or watch online, with service times just below.</p>
+      <a class="textlink" href="index.html">Explore The Welcome <span>→</span></a>
+    </article>
+    <article class="option">
+      <a class="shot" href="guide.html"><img data-file="guide" src="assets/guide1440.webp" alt="Preview Sunday Guide with times beside the arched photo"></a>
+      <h2><strong>B</strong> Sunday Guide</h2><p>Both service times and a directions link come first. An arched photo echoes the brick doorway. On phones the details come before the photo.</p>
+      <a class="textlink" href="guide.html">Explore Sunday Guide <span>→</span></a>
+    </article>
+    <article class="option">
+      <a class="shot" href="community.html"><img data-file="community" src="assets/community1440.webp" alt="Preview Community Hub with the main entrance and quick links"></a>
+      <h2><strong>C</strong> Community Hub</h2><p>A bold header and a view of the main entrance lead into shortcuts for the calendar, sermons, ministries, and prayer.</p>
+      <a class="textlink" href="community.html">Explore Community Hub <span>→</span></a>
+    </article>
+  </div>
+  <section class="pitch"><h2>Selected · A</h2><p>The Welcome is the main site. The new Log In link previews a future app where members and staff will have different tools.</p></section>
+  <section id="plan"><div><div class="eyebrow">Proposed site plan</div><h2>One shared structure</h2><p>The alternate homepages link into the selected design. Use the back button to return to this comparison.</p><br><a class="textlink" href="SITE-PLAN.md">Full rebuild plan ↓</a></div>
+    <ul class="map">
+      <li><a href="visit.html">Plan Your Visit ↗</a><span>Service times, entrance photo, directions, clothing, nursery, and classes.</span></li>
+      <li><a href="about.html">About ↗</a><span>Meet the team and read the complete statement of faith.</span></li>
+      <li><a href="ministries.html">Ministries ↗</a><span>Children and students, home groups, senior visits, and outreach.</span></li>
+      <li><a href="calendar.html">Calendar ↗</a><span>Weekly gatherings and the church’s Google Calendar.</span></li>
+      <li><a href="watch.html">Watch ↗</a><span>Facebook services and the sermon video and audio archives.</span></li>
+      <li><a href="contact.html">Contact & Prayer ↗</a><span>Phone, email, prayer requests, and directions.</span></li>
+      <li><a href="give.html">Give ↗</a><span>A direct handoff to the church’s FaithTeams giving page.</span></li>
+    <li><a href="login.html">Log In ↗</a><span>See the future member and staff views.</span></li></ul>
+  </section>
+</main>
+<script>
+const buttons=document.querySelectorAll('.switch button')
+function showSize(mobile){
+  document.querySelector('.choices').classList.toggle('mobile',mobile)
+  buttons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===Number(mobile))))
+  document.querySelectorAll('.shot img').forEach(img=>img.src='assets/'+img.dataset.file+(mobile?'390':'1440')+'.webp')
+}
+buttons.forEach((button,i)=>button.onclick=()=>showSize(i===1))
+if(matchMedia('(max-width:600px)').matches)showSize(true)
+</script>
+</body>
+</html>
+

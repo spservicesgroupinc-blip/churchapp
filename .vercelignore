@@ -1,0 +1,11 @@
+.vercel/
+.env*
+node_modules/
+dist/
+site/
+*.zip
+*.mp4
+*.md
+*.html
+/*.jpg
+assets/*.webp
