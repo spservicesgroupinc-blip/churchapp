@@ -42,6 +42,7 @@ const links = {
 };
 const address = '1370 S Randolph St, Garrett, IN 46738';
 const paths = {
+  home:'M2 11 12 3l10 8M5 9v12h5v-7h4v7h5V9',
   user:'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0',
   arrow:'M4 12h16m-7-7 7 7-7 7',
   external:'M5 19 19 5M5 5h14v14',
@@ -131,11 +132,6 @@ const welcome = `<section class="hero">
       <div><dt>${icon('sun')}Sunday</dt><dd>Worship at <strong>10:00 AM</strong></dd></div>
       <div><dt>${icon('moon')}Every Wednesday</dt><dd>Meal at <strong>5:30 PM</strong>, followed by worship</dd></div>
     </dl>
-    <div class="actions">${plan}${watch}</div>
-  </div>
-  <div class="controls" role="group" aria-label="Church photos">
-    <span aria-live="polite">01 <i></i> 02</span>
-    <button aria-label="Previous photo">${icon('arrow')}</button><button aria-label="Next photo">${icon('arrow')}</button>
   </div></div>
 </section>${times()}`;
 const guide = `<section class="guide-hero wrap">
@@ -161,7 +157,8 @@ const afterHero = `
   <section class="story wrap" id="pastor"><img src="assets/tom.jpg" loading="lazy" alt="Pastor Tom and Laurie Wilcoxson">
     <div><h2 class="eyebrow">${h.pastorHeading}</h2>
     <blockquote>${h.message.replace(' clicking here','<a href="#contact"> clicking here</a>')}</blockquote>
-    <strong>${h.signature}</strong></div>
+    <strong>${h.signature}</strong>
+    ${link('beliefs',a.statement,'btn')}</div>
   </section>
   <section class="ministry-intro"><div class="wrap">${heading(h.ministries,h.mission)}
     <div class="ministry-grid">${h.ministriesList.map(([title,description])=>`<article><h3>${title}</h3><p>${description}</p>${link('ministries','More info')}</article>`).join('')}</div>
@@ -256,6 +253,10 @@ if(preview) {
     </section>`];
 }
 const file = id => (id === 'home' ? 'index' : id) + '.html';
+const pageNav = `<nav class="page-nav" aria-label="Page navigation"><div class="wrap">
+  <a href="#home" data-back>${icon('arrow')}Back</a>
+  <a href="#home">${icon('home')}Home</a>
+</div></nav>`;
 function writePage(id, variant='welcome') {
   const page = pages[id];
   const title = page ? page[0] + ' · Church at Garrett' : 'Church at Garrett · A Community Church in Garrett, Indiana';
@@ -264,7 +265,7 @@ function writePage(id, variant='welcome') {
   const current = ['sermons','listen'].includes(id) ? 'watch' : id;
   const menu = header.replace(`href="#${current}"`,`aria-current="page" href="#${current}"`);
   const body = `<header>${menu}</header><noscript><nav class="plain-nav">${menuItems.map(([slug,name])=>link(slug,name,"","")).join("")}</nav></noscript>${drawer(current)}
-  <main id="main" tabindex="-1">${content}</main>
+  <main id="main" tabindex="-1">${page ? pageNav : ''}${content}</main>
   <footer>${footer}</footer>`.replace(/href="#([a-z]+)"/g,(_,slug)=>{
     if (slug!=='home' && !pages[slug]) throw new Error('Missing page '+slug);
     return 'href="'+(vercel ? route(slug) : file(slug))+'"';
@@ -280,7 +281,7 @@ function writePage(id, variant='welcome') {
   <link rel="stylesheet" href="church.css">
   ${vercel?'<style>@view-transition{navigation:auto}</style>':''}
   <script src="church.js" defer></script>
-  <noscript><style>body:has(.rail){padding:0}.controls,.rail,header{display:none}.plain-nav{display:flex;gap:18px;flex-wrap:wrap;padding:20px}</style></noscript>
+  <noscript><style>body:has(.rail){padding:0}.rail,header{display:none}.plain-nav{display:flex;gap:18px;flex-wrap:wrap;padding:20px}</style></noscript>
 </head>
 <body class="${variant}${id==='home' && variant==='welcome'?' landing':''}">
   <a href="#main" class="skip">Skip to content</a>

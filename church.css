@@ -21,7 +21,7 @@ h1,h2,h3,.foot strong{font:var(--weight) 1em/1.08 var(--display);letter-spacing:
 h2{font-size:clamp(2rem,3.7vw,3.4rem)}
 h3{font-size:1.65rem}
 p{font-size:1.09rem;color:var(--muted);line-height:1.65;text-wrap:pretty}
-.actions,.btn,.textlink,.eyebrow,.controls,.controls button,.controls span,.times .wrap,.times a,.foot,.credit,.next .wrap,.guide-strip .wrap,.hub-intro,.hub-photo a,.task,.agenda>div,figcaption{display:flex;align-items:center}
+.actions,.btn,.textlink,.eyebrow,.times .wrap,.times a,.foot,.credit,.next .wrap,.guide-strip .wrap,.hub-intro,.hub-photo a,.task,.agenda>div,figcaption{display:flex;align-items:center}
 .brand{display:block;width:142px;overflow:hidden;flex:none}
 .brand img{width:101%;max-width:none;margin:-17% 0 -8% -1%}
 .textlink:hover,.times a:hover{color:var(--red)}
@@ -32,7 +32,7 @@ p{font-size:1.09rem;color:var(--muted);line-height:1.65;text-wrap:pretty}
 .give:hover{background:var(--red)}
 .textlink{border-bottom:1px solid;min-height:40px;gap:10px}
 .btn.outline{background:transparent;border-color:#ffffff9c;color:white}
-.btn.outline:hover,.controls button:hover{background:white;color:var(--ink)}
+.btn.outline:hover{background:white;color:var(--ink)}
 .play{fill:currentColor;stroke-width:1;width:18px}
 .hero{isolation:isolate;position:relative;background:#091f30;color:white}
 .scenery,.hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
@@ -50,11 +50,6 @@ h1{font-size:clamp(4.5rem,7.7vw,8.25rem);line-height:.92;letter-spacing:-.048em}
 .hero em{font-weight:400}
 .hero p{color:white;font-size:clamp(1.08rem,1.41vw,1.32rem);max-width:26em;line-height:1.52}
 .actions{gap:15px;margin-top:32px;flex-wrap:wrap}
-.controls{position:absolute;right:0;bottom:38px;gap:10px}
-.controls button{width:45px;height:45px;border:1px solid #ffffffa8;border-radius:50%;justify-content:center;background:#091f3026}
-.controls button:first-of-type{transform:rotate(180deg)}
-.controls span{gap:12px;font-size:.84rem;letter-spacing:.05em;margin-right:13px;font-weight:600}
-.controls i{width:50px;height:1px;background:#ffffff9c}
 .times{background:var(--paper);border-bottom:1px solid var(--rule)}
 .times .wrap{justify-content:space-between;padding-block:clamp(34px,3.3vw,58px)}
 .times a{gap:clamp(15px,1.5vw,28px);font-size:1.08rem}
@@ -74,7 +69,13 @@ footer{background:var(--ink);color:white}
 .foot strong{font-size:1.88rem}
 footer a:hover{text-decoration:underline}
 .credit{border-top:1px solid #ffffff40;padding-block:25px;font-size:.85rem;color:#e0e7eb}
-.interior{padding-block:75px 100px;max-width:1100px;min-height:70vh}
+.interior{padding-block:44px 100px;max-width:1100px;min-height:70vh}
+.page-nav{position:sticky;top:0;z-index:3;background:#fffffff5;backdrop-filter:blur(12px);border-bottom:1px solid var(--rule)}
+.page-nav .wrap{display:flex;justify-content:space-between;align-items:center;max-width:1100px;min-height:58px}
+.page-nav a{display:inline-flex;gap:9px;align-items:center;min-height:44px;font-size:.95rem;font-weight:650}
+.page-nav a:hover{color:var(--red)}
+.page-nav .arrow{transform:rotate(180deg)}
+html:has(.page-nav){scroll-padding-top:68px}
 .interior h1{font-size:clamp(3.25rem,6.4vw,6.4rem);margin:28px 0 18px;line-height:1.08}
 .lead{font-size:clamp(1.16rem,2vw,1.4rem);max-width:670px;margin-bottom:35px}
 .rows,.section-title{margin-top:60px}
@@ -175,9 +176,6 @@ figcaption{height:53px;padding-top:20px;justify-content:center;gap:8px;font-weig
   .hero p{font-size:1.05rem;max-width:23em}
   .actions{gap:10px;margin-top:25px}
   .btn,.hub-intro .btn{padding-inline:16px;font-size:.93rem;gap:8px;min-height:50px}
-  .controls{bottom:24px;gap:8px}
-  .controls span{font-size:.76rem;margin-right:5px}
-  .controls button{width:42px;height:42px}
   .times .wrap,.next .wrap,.foot,.guide-strip .wrap{display:block;padding-block:18px}
   .times a{display:flex;gap:20px;padding:20px 0;font-size:1rem}
   .times a+a{border:0;border-top:1px solid var(--rule);padding-left:0}
@@ -188,7 +186,8 @@ figcaption{height:53px;padding-top:20px;justify-content:center;gap:8px;font-weig
   .next .wrap,.foot{padding-block:40px}
   .next a,.foot>div+div{margin-top:16px}
   .credit{font-size:.76rem;gap:8px}
-  .interior{padding-block:50px}
+  .interior{padding-block:30px 50px}
+  .page-nav .wrap{min-height:52px}
   .interior h1{font-size:clamp(2.6rem,10vw,4.2rem)}
   .rows,.section-title{margin-top:36px}
   .rows article{padding:24px 0;gap:10px}
@@ -283,12 +282,9 @@ header{position:fixed;inset:0 auto 0 0;width:var(--rail);background:#091e30;colo
 .foot .brand img{clip-path:inset(0 0 0 1%)}
 .landing .hero .scenery{object-position:50% 32%}
 .landing .hero .second{object-position:68% center}
-.scenery[aria-hidden=true]{opacity:0;transform:scale(1.05)}
+.scenery.second{opacity:0}
+@keyframes church-photo-fade{0%,36%,100%{opacity:0}50%,86%{opacity:1}}
 .hero:after{z-index:-1}
-.controls button{backdrop-filter:blur(12px)}
-.controls i{position:relative;background:#ffffff57;height:2px}
-.controls i:after{content:"";position:absolute;inset:0 50% 0 0;background:white}
-.hero:has(.second[aria-hidden=false]) .controls i:after{transform:translateX(100%)}
 html:has(#drawer[open]){overflow:hidden}
 #drawer{position:fixed;inset:0 auto 0 0;width:min(100%,490px);max-width:none;max-height:none;height:100%;height:100dvh;margin:0;padding:0;border:0;color:white;background:#0b273e;overscroll-behavior:contain}
 #drawer::backdrop{background:#06172585;backdrop-filter:blur(7px)}
@@ -359,11 +355,10 @@ html:has(#drawer[open]){overflow:hidden}
   .hero-copy>*{animation:lift .8s var(--ease-out) backwards}
   .hero-copy h1{animation-delay:.08s}
   .hero-copy p{animation-delay:.16s}
-  .hero-copy .actions{animation-delay:.24s}
   .interior,.arriving,.times .wrap,.guide-hero,.hub,.preview>div[id]{animation:lift .62s var(--ease-out) backwards}
-  .scenery{transition:opacity .75s ease,transform 1.35s var(--ease-out)}
+  .scenery.second{animation:church-photo-fade 14s ease-in-out infinite}
   .scenery:first-child[aria-hidden=false]{animation:settle 1.5s var(--ease-out)}
-  .controls i:after,.btn .arrow,.toggle svg,#drawer nav .arrow{transition:transform .4s var(--ease-out),opacity .4s}
+  .btn .arrow,.toggle svg,#drawer nav .arrow{transition:transform .4s var(--ease-out),opacity .4s}
   .btn:hover .arrow{transform:translateX(5px)}
   .toggle:hover svg{transform:rotate(-12deg)}
   #drawer[open]{animation:panel-in .46s var(--ease-out) both}
@@ -382,6 +377,7 @@ html:has(#drawer[open]){overflow:hidden}
 .story blockquote{margin:22px 0;font:400 clamp(1.4rem,2vw,1.86rem)/1.35 Newsreader,Georgia,serif;letter-spacing:-.016em}
 .story blockquote a{color:var(--red);text-decoration:underline;text-underline-offset:4px}
 .story strong{font-size:1.06rem}
+.story .btn{margin-top:22px;padding-block:12px;max-width:100%;text-align:center;line-height:1.35}
 .ministry-intro{background:var(--paper);padding-block:84px}
 .group-heading{margin:70px 0 24px}
 .ministry-intro .group-heading{margin-top:0}
@@ -424,7 +420,6 @@ html:has(#drawer[open]){overflow:hidden}
 .worship .icon{width:26px;height:26px;stroke-width:1.5;color:#ffcb9e}
 .worship dd{margin:5px 0 0 40px;font-size:clamp(1rem,1.32vw,1.2rem);line-height:1.45;text-wrap:pretty}
 .worship strong{white-space:nowrap}
-.landing .hero-copy .actions{margin-top:14px}
 .times .greeting h2{font-size:clamp(2rem,3vw,3rem);margin:12px 0 0}
 @media(max-width:760px){
   .landing .hero .wrap{padding-top:124px}

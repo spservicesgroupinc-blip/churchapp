@@ -3,6 +3,36 @@ const toggle=header.querySelector('.toggle');
 const drawer=document.getElementById('drawer');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 
+// Local HTML previews often omit the referrer. Remember only same-tab site clicks.
+const siteRoot=new URL('./',location.href);
+const backLink=document.querySelector('[data-back]');
+const pendingKey='garrett-next-page';
+let fromSite=false;
+try {
+  fromSite=sessionStorage.getItem(pendingKey)===location.href;
+  sessionStorage.removeItem(pendingKey);
+} catch {}
+if(fromSite) history.replaceState({...history.state,churchBack:true},'');
+document.addEventListener('click',event=>{
+  const anchor=event.target.closest('a[href]');
+  if(!anchor || event.defaultPrevented || anchor.target || event.button!==0 ||
+     event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if(anchor.classList.contains('skip')){
+    event.preventDefault();
+    document.querySelector('main').focus();
+    return;
+  }
+  if(anchor===backLink && history.length>1 &&
+     (history.state?.churchBack || document.referrer.startsWith(siteRoot.href))){
+    event.preventDefault();
+    history.back();
+    return;
+  }
+  if(anchor.href!==location.href && anchor.href.startsWith(siteRoot.href)){
+    try { sessionStorage.setItem(pendingKey,anchor.href) } catch {}
+  }
+});
+
 function finishClose(){
   drawer.close();
   drawer.classList.remove('closing');
@@ -43,20 +73,6 @@ function onSwipe(element,action) {
 }
 onSwipe(drawer,dx=>{if(dx<0) dismiss()});
 
-const hero=document.querySelector('.hero');
-if(hero){
-  const images=hero.querySelectorAll('.scenery');
-  let current=0;
-  function move(delta){
-    current=(current+delta+images.length)%images.length;
-    images.forEach((img,i)=>img.setAttribute('aria-hidden',String(i!==current)));
-    hero.querySelector('.controls span').innerHTML='0'+(current+1)+' <i></i> 02';
-  }
-  hero.querySelectorAll('.controls button').forEach((button,index)=>{
-    button.addEventListener('click',()=>move(index?1:-1));
-  });
-  onSwipe(hero,dx=>move(dx<0?1:-1));
-}
 if(!reduce.matches && 'IntersectionObserver' in window){
   const observer=new IntersectionObserver(entries=>{
     for(const entry of entries){
