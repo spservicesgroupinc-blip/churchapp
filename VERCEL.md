@@ -1,6 +1,6 @@
 # Church at Garrett on Vercel
 
-Use this directory as the project root. Vercel builds the public files in dist and runs api/church.js as a server function. Set the two private environment variables in [My Church setup](MY-CHURCH.md) before deploying. The build needs no third-party dependencies.
+Use this directory as the project root. Vercel builds the public files in dist and runs api/church.js as a server function. The [My Church demo](MY-CHURCH.md) needs only `CHURCH_SCRIPT_URL`, set to the Apps Script web app’s `/exec` URL. The build needs no third-party dependencies.
 
 ## Before launch
 

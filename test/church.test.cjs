@@ -13,7 +13,9 @@ function challenge(email){
   assert.equal(messages.at(-1).email,email);
   return {email,code:messages.at(-1).code};
 }
-test('gateway rejects unauthorized origins and hides tokens',async()=>{
+test('gateway rejects unauthorized origins and hides tokens',async t=>{
+  const env={...process.env};
+  t.after(()=>{process.env=env;});
   const headers={},res={setHeader:(k,v)=>headers[k]=v,status:n=>{res.code=n;return res;},json:value=>res.value=value};
   const req={method:'POST',headers:{host:'church.example','content-type':'application/json',origin:'https://other.example'},body:{action:'load'}};
   await gateway(req,res);assert.equal(res.code,403);
@@ -35,6 +37,47 @@ test('gateway rejects unauthorized origins and hides tokens',async()=>{
     req.body.action='logout';await gateway(req,res);assert.match(headers['Set-Cookie'],/Max-Age=0/);
     req.body.action='load';await gateway(req,res);assert.ok(res.value.expired);
   }finally{global.fetch=original;}
+});
+test('only the script URL is needed for demo signup, sign-out and password sign-in',async t=>{
+  const env={...process.env},fetchBefore=global.fetch;
+  t.after(()=>{process.env=env;global.fetch=fetchBefore;});
+  delete process.env.CHURCH_GATEWAY_KEY;
+  process.env.CHURCH_SCRIPT_URL='https://script.google.com/macros/s/test/exec';
+  const db=google(),password='unique demo passphrase';
+  const req={method:'POST',headers:{host:'church.example',origin:'https://church.example','content-type':'application/json'}};
+  let sent;
+  global.fetch=async(url,options)=>{
+    sent=JSON.parse(options.body);
+    return {ok:true,json:async()=>db.post(sent)};
+  };
+  async function call(action,data={}){
+    req.body={action,data};
+    const res={
+      setHeader(name,value){if(name==='Set-Cookie') req.headers.cookie=value.split(';')[0];},
+      status(){return this;},json(value){this.value=value;}
+    };
+    await gateway(req,res);
+    return res.value;
+  }
+  assert.equal((await call('load')).view.me,null);
+  assert.ok((await call('signup',{email:a,password:'short'})).error);
+  const result=await call('signup',{email:' ANNE@EXAMPLE.ORG ',password,role:'staff'});
+  assert.equal(result.view.me.name,'Anne');
+  assert.equal(result.view.me.staff,false);
+  assert.equal(sent.key,undefined);
+  assert.equal(sent.data.password,undefined);
+  assert.equal(db.sheets['Demo Accounts'][1][0],a);
+  assert.ok(!JSON.stringify(db.sheets).includes(password));
+  assert.ok(!JSON.stringify(db.sheets).includes(sent.data.proof));
+  assert.ok((await call('load')).view.me);
+  assert.equal((await call('logout')).view.me,null);
+  assert.equal((await call('load')).view.me,null);
+  assert.ok((await call('signup',{email:a,password})).error);
+  assert.ok((await call('signin',{email:a,password:'wrong password'})).error);
+  assert.equal((await call('signin',{email:a,password})).view.me.name,'Anne');
+  assert.equal(db.sheets['Demo Accounts'].length,2);
+  assert.equal(db.sheets.Members.length,1);
+  assert.equal(db.messages.length,0);
 });
 test('email approval, one-use codes and staff key',()=>{
   assert.ok(post({action:'load'}).error);

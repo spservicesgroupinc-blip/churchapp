@@ -187,12 +187,35 @@ function request_(p, store, book) {
   return denied;
 }
 
-// Demo requests use only a temporary, per-browser copy of sample rows.
-// They cannot reach the workbook, live sessions, or email delivery.
+// The demo uses a dedicated account sheet. All community activity is sample data.
+function demoAccount_(action,data) {
+  const {email,proof}=data;
+  if (typeof email!=='string' || email.length>254 || !/^[a-z0-9][a-z0-9._%+'-]*@[a-z0-9.-]+\.[a-z]{2,}$/.test(email)
+      || typeof proof!=='string' || !/^[a-f0-9]{64}$/.test(proof)) return error_('Check your email and password.');
+  const sheet=SpreadsheetApp.openById(DB).getSheetByName('Demo Accounts');
+  const rows=sheet.getDataRange().getValues();
+  if (JSON.stringify(rows.shift())!==JSON.stringify(['Email','Display name','Password hash','Created'])) throw Error('Demo Accounts');
+  const row=rows.find(r=>String(r[0]).trim().toLowerCase()===email);
+  if (action==='signup') {
+    if (row) return error_('This email already has an account. Sign in instead.');
+    const name=email.split('@')[0].split(/[.+_-]/)[0].replace(/[0-9]+$/,'').slice(0,28) || 'Friend';
+    const display=name.charAt(0).toUpperCase()+name.slice(1);
+    const salt=Utilities.getUuid();
+    sheet.appendRow([email,display,salt+':'+digest_(salt+proof),new Date().toISOString()]);
+    SpreadsheetApp.flush();
+    return {name:display};
+  }
+  const salt=row && String(row[2]).split(':')[0];
+  if (!salt || row[2]!==salt+':'+digest_(salt+proof)) return error_('The email or password didn’t match. Please try again.');
+  return {name:String(row[1])};
+}
+
 function demo_(p,lock) {
   const {action,space,token,data} = p;
   const valid = x => typeof x==='string' && /^[a-f0-9]{64}$/.test(x);
-  if (!valid(space) || !['load','demoLogin','logout','pray','note','event','post','sermon'].includes(action)
+  const account=action==='signup'||action==='signin';
+  const login=account||action==='demoLogin';
+  if (!valid(space) || (login && !valid(p.newToken)) || !['load','demoLogin','signup','signin','logout','pray','note','event','post','sermon'].includes(action)
       || !data || JSON.stringify(data).length>9000) return error_('Invalid demo request.');
   const cache=CacheService.getScriptCache(), key='demo:'+space;
   if (action!=='load') lock.waitLock(10000);
@@ -207,8 +230,13 @@ function demo_(p,lock) {
     ], Events:[], Sermons:[], Notes:[], Prayers:[]
   };
   let session=saved && saved.session;
-  if (action==='demoLogin') {
-    const row=data.pin==='1234'?rows.Members[0]:data.pin==='5678'?rows.Members[1]:null;
+  if (login) {
+    if (account) {
+      const user=demoAccount_(action,data);
+      if (user.error) return user;
+      rows.Members[0]=[data.email,user.name,'member','North','member'];
+    }
+    const row=account||data.pin==='1234'?rows.Members[0]:data.pin==='5678'?rows.Members[1]:null;
     if (!row || !valid(p.newToken)) return error_('Check the four-digit demo PIN.');
     session={id:row[4],email:row[0],role:row[2],until:now+6*HOUR,hash:digest_(p.newToken)};
   } else if (token && (!valid(token) || !session || session.hash!==digest_(token) || session.until<=now)) {
@@ -222,8 +250,8 @@ function demo_(p,lock) {
     getRange:i=>({setValues:values=>{rows[name][i-2]=values[0];}})
   })};
   const store={getProperty:()=>JSON.stringify(session)};
-  const current=action==='demoLogin'?p.newToken:action==='logout'?'':token;
-  if (!['load','demoLogin','logout'].includes(action)) {
+  const current=login?p.newToken:action==='logout'?'':token;
+  if (!login && !['load','logout'].includes(action)) {
     const result=request_({action,data,token:current},store,book);
     if (!result.ok) return result;
   }

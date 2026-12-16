@@ -4,11 +4,11 @@ Run `npm start` and open [My Church](http://localhost:4317/my-church). Use the s
 
 ## Try the demo
 
-Run `npm run demo` and open [My Church](http://localhost:4317/my-church). Choose **Sign in** and enter **1234** for Jamie (member) or **5678** for Jordan (staff). Use **Menu → Switch demo account** to see both roles. The local demo runs the script in memory without Google or email.
+Run `npm run demo` and open [My Church](http://localhost:4317/my-church). Choose **Create account** and use a test email and a unique password of at least eight characters. You can also choose **Try a sample account** on the sign-in screen. Enter **1234** for Jamie (member) or **5678** for Jordan (staff). The local simulation keeps accounts in memory until the server stops.
 
-For the hosted demo, update the existing Apps Script web app to a new version of [Code.gs](google/Code.gs). Set `CHURCH_DEMO=1` and `CHURCH_SCRIPT_URL` in Vercel and redeploy. This mode needs no gateway key. Each browser gets separate sample data in the Apps Script cache for up to six hours. Data may disappear earlier. Use sample information only. Anyone with the demo PINs in that browser can try both roles.
+For the hosted demo, deploy [Code.gs](google/Code.gs) with access to the private workbook. The **Demo Accounts** tab uses four headers in order, `Email`, `Display name`, `Password hash`, `Created`. Set only `CHURCH_SCRIPT_URL` in Vercel to the web app’s `/exec` URL and redeploy. For a connected local preview, set the same variable in `.env.local` and run `npm start`.
 
-For real members, remove `CHURCH_DEMO` locally and in Vercel, complete the setup below and rebuild. Demo data never transfers to the live workbook.
+The demo stores account records in Sheets without verifying email ownership. Community activity and notes use isolated sample data in the Apps Script cache for up to six hours and can disappear earlier. Use sample information only. For the separate approved-roster flow, configure the gateway key below and rebuild. Demo accounts never grant roster access.
 
 ## Connect Google for real members
 

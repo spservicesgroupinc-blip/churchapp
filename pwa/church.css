@@ -22,6 +22,8 @@ header{height:72px;border-bottom:1px solid var(--rule);margin-bottom:26px}
 header a{gap:6px;font-family:var(--serif);font-size:1.32rem;letter-spacing:-.025em;font-weight:600;color:var(--ink)}
 header img{width:48px;height:48px;margin-left:-8px;mix-blend-mode:multiply}
 .demo{margin-right:auto;font-size:.72rem;font-weight:700;color:var(--brick);background:#f8ede7;padding:2px 7px;border-radius:5px}
+.join,.switch{display:flex;align-items:center;justify-content:center;gap:0 7px;flex-wrap:wrap;color:var(--soft);font-size:.93rem}
+.join{margin:8px 0 -10px}
 .demo-pins{display:flex;gap:10px 24px;flex-wrap:wrap;color:var(--soft)}
 .demo-pins b{color:var(--ink);letter-spacing:.08em}
 [data-action=demoLogin] input{letter-spacing:.3em;font-size:1.25rem}
@@ -71,6 +73,27 @@ dialog::backdrop{background:#0b223c70}
 body:has(dialog[open]){overflow:hidden}
 dialog p:not(:empty){margin:10px 0}
 dialog [role=alert]{color:var(--brick)}
+dialog:has(.account){width:min(460px,100%);padding:0}
+.account-photo{position:relative;display:flex;flex-direction:column;justify-content:end;min-height:clamp(140px,23dvh,205px);padding:24px var(--pad);color:#fff;background:linear-gradient(180deg,rgba(8,31,48,.03),rgba(8,31,48,.9)),url(/assets/chapel.jpg) center 45%/cover}
+.account-photo span{font-size:.73rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
+.account-photo h2{font-size:clamp(2rem,9vw,2.65rem);margin-top:9px;line-height:1}
+.account-photo button{position:absolute;top:12px;right:12px;margin:0;background:var(--paper);border-radius:50%;font:400 1.65rem/1 "DM Sans",sans-serif}
+.account-content{padding:22px var(--pad) max(18px,env(safe-area-inset-bottom))}
+.account-content>p:not(:empty){margin:0}
+.account-content label{display:block;font-size:.93rem}
+.account-content input{margin-bottom:16px;border-color:#a6afb5;padding:13px}
+.account-content input:focus{outline:2px solid var(--brick);outline-offset:1px}
+.password{position:relative}
+.password input{padding-right:54px;margin-bottom:0}
+.password button{position:absolute;right:4px;top:50%;transform:translateY(-50%);justify-content:center;width:44px;color:var(--soft)}
+.password button[aria-pressed=false] .slash{display:none}
+.account-content small{margin-top:8px;line-height:1.4}
+.account-content .primary{gap:12px;margin-top:20px;min-height:52px}
+.account-content .primary span{font-size:1.3rem;line-height:1}
+.account-content .primary:disabled{opacity:.75}
+.account-content .switch{margin-top:10px}
+.account-content .sample{width:100%;justify-content:center;border-top:1px solid var(--rule);color:var(--soft);margin-top:6px;padding-top:10px;font-size:.9rem}
+@media(max-height:610px){.account-photo{min-height:100px;padding-block:16px}.account-photo span{display:none}.account-content{padding-block:14px}.account-content>p{display:none}.account-content form{margin-top:0}}
 .menu>*{width:100%;color:var(--ink);padding:14px 0;border-bottom:1px solid var(--rule)}
 .menu b{display:block;color:var(--brick)}
 [aria-busy=true] button{cursor:progress}

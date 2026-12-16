@@ -28,6 +28,7 @@ function google(){
   };
   const schema=vm.runInNewContext(fs.readFileSync('google/Code.gs','utf8')+'\nSCHEMA',env);
   for(const [name,fields] of Object.entries(schema)) sheets[name]=[Array.from(fields)];
+  sheets['Demo Accounts']=[['Email','Display name','Password hash','Created']];
   env.setup();
   const post=payload=>JSON.parse(env.doPost({postData:{contents:JSON.stringify(payload)}}));
   return {sheets,post,messages,key,properties,cache};

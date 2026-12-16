@@ -60,6 +60,7 @@ function home(){
     <section class="hero"><h2>${next.title}</h2>
       <div class="between"><span>${day} at ${clock(next.time)}</span>
       ${live?outside(church.links.facebook,'Watch live ↗'):outside(church.links.directions,'Directions ↗')}</div></section>
+    ${church.demo && !me?'<div class="join">New to My Church? '+button('signup','Create account →')+'</div>':''}
     ${notice?`<section><h2>Church news</h2><p>${esc(notice.body)}</p></section>`:''}
     <section class="pastor"><img src="/assets/tom.jpg" alt="Pastor Tom and Laurie"><div>
     <h2>From Pastor Tom</h2><p>${esc(text.slice(0,120))}${text.length>120?'…':''}</p>
@@ -131,17 +132,51 @@ function listen(id){
 function menu(){
   show('My Church',`<div class="menu">${state.me?'<b>'+esc(state.me.name)+(church.demo?(state.me.staff?' · Staff':' · Member'):'')+'</b>':button('login','Member sign-in')}
   ${state.me?.staff?button('staff','Staff tools'):''}
-  ${church.demo && state.me?button('login','Switch demo account'):''}
+  ${church.demo && state.me?button('sample','Switch demo account'):''}
   ${button('calendar','Calendar')}${outside(church.links.giving,'Give ↗')}
   <a href="/about">Church information</a><a href="/contact">Contact & prayer</a>
   ${!matchMedia('(display-mode: standalone)').matches?button('install','Install My Church'):''}
   ${button('refresh','Refresh updates')}${state.me?button('logout','Sign out'):''}</div>`);
 }
-function login(){
-  if(church.demo) return show('Demo sign-in',`<p>Use a sample account to explore My Church.</p>
+function sampleLogin(){
+  show('Try a sample account',`<p>Choose a sample role to explore My Church.</p>
     <div class="demo-pins"><span>Member <b>1234</b></span><span>Staff <b>5678</b></span></div>
     ${form('demoLogin','<label>Demo PIN<input required autofocus name="pin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4"></label>','Sign in')}
-    <small>Changes are temporary and visible only in this browser. Please use sample information.</small>`);
+    <small>Changes are temporary. Please use sample information.</small>${button('login','Use email instead')}`);
+}
+function accountForm(signup){
+  const email=dialog.querySelector('[name=email]')?.value||'';
+  const title=signup?'Join My Church':'Welcome back';
+  dialog.innerHTML=`<div class="account">
+    <div class="account-photo">
+      <button data-do="close" aria-label="Close">×</button>
+      <span>Church at Garrett</span><h2 id="heading">${title}</h2>
+    </div>
+    <div class="account-content">
+      <p>${signup?'Save sermon notes, share prayer requests and follow your fellowship group.':'Sign in to see what’s happening in your church community.'}</p>
+      <form data-action="${signup?'signup':'signin'}" method="post">
+        <label for="account-email">Email address</label>
+        <input type="email" id="account-email" name="email" autocomplete="username" autocapitalize="none" spellcheck="false" required maxlength="254" value="${esc(email)}" placeholder="you@example.com">
+        <label for="account-password">Password</label>
+        <div class="password">
+          <input type="password" id="account-password" name="password" autocomplete="${signup?'new':'current'}-password" minlength="8" maxlength="128" required ${signup?'aria-describedby="password-help"':''}>
+          <button type="button" data-do="reveal" aria-label="Show password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="m3 3 18 18"/></svg>
+          </button>
+        </div>
+        ${signup?'<small id="password-help">Use at least 8 characters and a password unique to this demo.</small>':''}
+        <p role="alert"></p>
+        <button class="primary" type="submit">${signup?'Create account':'Sign in'} <span aria-hidden="true">→</span></button>
+      </form>
+      <div class="switch">${signup?'Already have an account?':'New to My Church?'} ${signup?button('login','Sign in'):button('signup','Create account')}</div>
+      ${signup?'':button('sample','Try a sample account','','sample')}
+    </div></div>`;
+  if(!dialog.open) dialog.showModal();
+  dialog.scrollTop=0;
+  if(matchMedia('(pointer:fine)').matches) dialog.querySelector(email?'[name=password]':'[name=email]').focus();
+}
+function login(){
+  if(church.demo) return accountForm(false);
   show('Member sign-in',`<p>Use the email address on your church membership record.</p>
     ${form('request','<label>Email address<input type="email" autocomplete="email" required name="email" maxlength="254" autofocus></label>','Email me a code')}
     <a href="/contact">Need access? Contact the church →</a>`);
@@ -205,9 +240,10 @@ async function mutate(action,data){
     generation++;
     state=value.view;
     unavailable='';statusLine.textContent='';
-    if(action==='demoLogin') query='';
+    const signedIn=['demoLogin','signup','signin'].includes(action);
+    if(signedIn) query='';
     render();
-    if(action==='demoLogin') return;
+    if(signedIn) return;
   } else await refresh();
   if(!unavailable && action!=='verify') message(action==='note'?'Notes saved.':action==='pray'?'Prayer acknowledged.':'Shared successfully.',true);
 }
@@ -215,9 +251,22 @@ async function run(task){
   if(busy) return;
   busy=true;
   document.body.setAttribute('aria-busy','true');
-  if(dialog.open) dialog.querySelector('[role=alert]').textContent='Please wait…';
+  const submit=dialog.querySelector('.account [type=submit]');
+  const submitLabel=submit?.firstChild;
+  const originalLabel=submitLabel?.textContent;
+  if(submit){
+    dialog.querySelector('[role=alert]').textContent='';
+    submit.disabled=true;
+    submitLabel.textContent=submit.form.dataset.action==='signup'?'Creating account…':'Signing in…';
+  } else if(dialog.open) dialog.querySelector('[role=alert]').textContent='Please wait…';
   try{await task();}catch(err){message(failure(err));}
-  finally{busy=false;document.body.removeAttribute('aria-busy');}
+  finally{
+    if(submit && submit.isConnected){
+      submit.disabled=false;
+      submitLabel.textContent=originalLabel;
+    }
+    busy=false;document.body.removeAttribute('aria-busy');
+  }
 }
 dialog.addEventListener('submit',e=>{
   e.preventDefault();
@@ -240,6 +289,16 @@ document.addEventListener('click',e=>{
   switch(action){
     case 'menu':return menu();
     case 'login':return login();
+    case 'signup':if(church.demo) accountForm(true);return;
+    case 'sample':if(church.demo) sampleLogin();return;
+    case 'reveal':{
+      const input=dialog.querySelector('[name=password]');
+      const visible=input.type==='password';
+      input.type=visible?'text':'password';
+      b.setAttribute('aria-pressed',String(visible));
+      b.setAttribute('aria-label',visible?'Hide password':'Show password');
+      return;
+    }
     case 'message':return show('From Pastor Tom','<p>'+esc(state.posts.find(p=>p.kind==='Pastor').body)+'</p>');
     case 'post':return compose(false);
     case 'announcement':return compose(true);
@@ -274,7 +333,7 @@ document.addEventListener('click',e=>{
 main.addEventListener('input',e=>{
   if(e.target.type==='search'){query=e.target.value;$('#library').innerHTML=results();}
 });
-dialog.addEventListener('close',()=>{dialog.innerHTML='';});
+dialog.addEventListener('close',()=>{if(!dialog.open) dialog.innerHTML='';});
 window.addEventListener('hashchange',()=>{dialog.close();render();scrollTo(0,0);main.focus({preventScroll:true});});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 window.addEventListener('online',()=>{if(!busy&&!dialog.open) refresh();});

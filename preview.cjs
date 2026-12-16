@@ -5,7 +5,7 @@ const port=Number(process.env.PORT||4317);
 const demo=process.argv.includes('--demo');
 if(demo){
   const google=require('./test/google.cjs')();
-  process.env.CHURCH_DEMO='1';
+  delete process.env.CHURCH_GATEWAY_KEY;
   process.env.CHURCH_SCRIPT_URL='https://script.google.com/macros/s/local/exec';
   global.fetch=async(_,opts)=>{
     const payload=JSON.parse(opts.body);
