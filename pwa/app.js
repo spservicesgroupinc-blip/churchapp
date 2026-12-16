@@ -1,7 +1,7 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
 const main=$('main'), dialog=$('dialog'), statusLine=$('#status');
-if(church.demo) $('header a').insertAdjacentHTML('afterend','<span class="demo">Demo</span>');
+if(church.demo) $('header a')?.insertAdjacentHTML('afterend','<span class="demo">Demo</span>');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,id='',cls='')=>`<button class="${cls}" data-do="${action}" data-id="${esc(id)}">${esc(label)}</button>`;
 const outside=(url,label,cls='')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;

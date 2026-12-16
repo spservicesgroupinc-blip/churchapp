@@ -1,6 +1,32 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const google=require('./google.cjs');
 const gateway=require('../api/church.js');
+test('standalone account pages initialize without the app header and submit credentials',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  for(const action of ['signup','signin']){
+    const handlers={},calls=[];
+    const element={addEventListener(){},querySelector:()=>null,close(){}};
+    const document={
+      body:{classList:{contains:name=>name==='account-page'},setAttribute(){},removeAttribute(){}},
+      querySelector:selector=>['main','dialog','#status'].includes(selector)?element:null,
+      addEventListener:(name,listener)=>{handlers[name]=listener;}
+    };
+    const data={email:'test@example.org',password:'test-only'};
+    let redirect;
+    vm.runInNewContext(fs.readFileSync('pwa/app.js','utf8'),{
+      document,window:element,navigator:{},setInterval(){},church:{demo:true,videos:[],audio:[]},
+      location:{replace:url=>{redirect=url;}},FormData:class{constructor(){return Object.entries(data);}},
+      fetch:async(url,options)=>{
+        calls.push([url,JSON.parse(options.body)]);
+        return {ok:true,json:async()=>({demo:true,view:{me:{name:'Test'}}})};
+      }
+    });
+    handlers.submit({preventDefault(){},target:{dataset:{action}}});
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(calls,[['/api/church',{action,data}]]);
+    assert.equal(redirect,'/my-church');
+  }
+});
 const db=google();
 const {sheets,post,key,messages,properties}=db;
 const a='anne@example.org', b='ben@example.org', s='staff@example.org';
