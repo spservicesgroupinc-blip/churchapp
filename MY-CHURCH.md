@@ -2,7 +2,15 @@
 
 Run `npm start` and open [My Church](http://localhost:4317/my-church). Use the site’s **My Church** link to return. The file-only HTML review pages are separate.
 
-## Connect Google
+## Try the demo
+
+Run `npm run demo` and open [My Church](http://localhost:4317/my-church). Choose **Sign in** and enter **1234** for Jamie (member) or **5678** for Jordan (staff). Use **Menu → Switch demo account** to see both roles. The local demo runs the script in memory without Google or email.
+
+For the hosted demo, update the existing Apps Script web app to a new version of [Code.gs](google/Code.gs). Set `CHURCH_DEMO=1` and `CHURCH_SCRIPT_URL` in Vercel and redeploy. This mode needs no gateway key. Each browser gets separate sample data in the Apps Script cache for up to six hours. Data may disappear earlier. Use sample information only. Anyone with the demo PINs in that browser can try both roles.
+
+For real members, remove `CHURCH_DEMO` locally and in Vercel, complete the setup below and rebuild. Demo data never transfers to the live workbook.
+
+## Connect Google for real members
 
 1. The [private workbook](https://docs.google.com/spreadsheets/d/1qipe7-gL9Va7jT9wG1YTtOKeEa9jtX3p6JHu7MuZmdo/edit?usp=drivesdk) is in [the church Drive folder](https://drive.google.com/drive/folders/1PXiMI6l5vgGU-70bbL_g0MEML3Kh2llv). Keep both restricted. Anyone with access to the database can read its contents, including sermon notes and prayer requests. Only trusted administrators should edit it.
 2. In the connected Google account, put [Code.gs](google/Code.gs) in a standalone Apps Script project. Run **setup** once and authorize Sheets and sending email. Setup checks the column headers and creates the gateway key. It sends no mail. Deploy as a web app running as the owner, with access set to **Anyone**. Requests must present the private key. When updating the code, edit the existing deployment and select a new version to keep the URL.
@@ -27,4 +35,4 @@ Email codes last 10 minutes and allow five attempts. Wait a minute before reques
 
 ## Local checks
 
-`npm test` runs the build, output checks and simulated Google tests. To try sign-in without Google, stop the local server and run `npm run demo`. Use `member@example.org` or `staff@example.org` and read the one-time code in that terminal. The demo staff key is `preview-key-local`. This mode uses temporary in-memory data and sends no email. It is excluded from the deployed app.
+`npm test` runs the build, output checks and simulated Google tests. Stop the local server before switching between `npm start` and `npm run demo`.

@@ -37,6 +37,9 @@ function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
     const p = JSON.parse(e.postData.contents);
+    if (p.demo === true) {
+      return ContentService.createTextOutput(JSON.stringify(demo_(p,lock))).setMimeType(ContentService.MimeType.JSON);
+    }
     const store = PropertiesService.getScriptProperties();
     if (!p.key || p.key !== store.getProperty('GATEWAY_KEY')) throw new Error('gateway');
     const write = p.action!=='load';
@@ -182,4 +185,53 @@ function request_(p, store, book) {
     return append('Posts',[id,uid,me.name,kind,audience,body,new Date(now).toISOString(),parent||'']);
   }
   return denied;
+}
+
+// Demo requests use only a temporary, per-browser copy of sample rows.
+// They cannot reach the workbook, live sessions, or email delivery.
+function demo_(p,lock) {
+  const {action,space,token,data} = p;
+  const valid = x => typeof x==='string' && /^[a-f0-9]{64}$/.test(x);
+  if (!valid(space) || !['load','demoLogin','logout','pray','note','event','post','sermon'].includes(action)
+      || !data || JSON.stringify(data).length>9000) return error_('Invalid demo request.');
+  const cache=CacheService.getScriptCache(), key='demo:'+space;
+  if (action!=='load') lock.waitLock(10000);
+  const saved=JSON.parse(cache.get(key)||'null');
+  const now=Date.now();
+  const rows=saved ? saved.rows : {
+    Members:[['member@example.org','Jamie','member','North','member'],['staff@example.org','Jordan','staff','North','staff']],
+    Posts:[
+      ['welcome','staff','Jordan','Fellowship','Group: North','Who can help set the tables before our Wednesday meal?',new Date(now-86400000).toISOString(),''],
+      ['need','staff','Jordan','Need','Members','We could use two more volunteers to welcome visitors on Sunday.',new Date(now-7200000).toISOString(),''],
+      ['prayer','member','Jamie','Prayer','Members','Please pray for our students and teachers this week.',new Date(now-3600000).toISOString(),'']
+    ], Events:[], Sermons:[], Notes:[], Prayers:[]
+  };
+  let session=saved && saved.session;
+  if (action==='demoLogin') {
+    const row=data.pin==='1234'?rows.Members[0]:data.pin==='5678'?rows.Members[1]:null;
+    if (!row || !valid(p.newToken)) return error_('Check the four-digit demo PIN.');
+    session={id:row[4],email:row[0],role:row[2],until:now+6*HOUR,hash:digest_(p.newToken)};
+  } else if (token && (!valid(token) || !session || session.hash!==digest_(token) || session.until<=now)) {
+    return {expired:true,error:'Your demo ended. Sign in again.'};
+  } else if (action==='logout') {
+    session=null;
+  }
+  const book={getSheetByName:name=>({
+    getDataRange:()=>({getValues:()=>[SCHEMA[name],...rows[name]]}),
+    appendRow:row=>rows[name].push(row),
+    getRange:i=>({setValues:values=>{rows[name][i-2]=values[0];}})
+  })};
+  const store={getProperty:()=>JSON.stringify(session)};
+  const current=action==='demoLogin'?p.newToken:action==='logout'?'':token;
+  if (!['load','demoLogin','logout'].includes(action)) {
+    const result=request_({action,data,token:current},store,book);
+    if (!result.ok) return result;
+  }
+  const view=request_({action:'load',data:{},token:current},store,book);
+  if (action!=='load') {
+    const value=JSON.stringify({rows,session});
+    if (value.length>24000) return error_('This demo is full. Start a fresh demo in a private window.');
+    cache.put(key,value,21600);
+  }
+  return {demo:true,view};
 }

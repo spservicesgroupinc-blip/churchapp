@@ -5,14 +5,11 @@ const port=Number(process.env.PORT||4317);
 const demo=process.argv.includes('--demo');
 if(demo){
   const google=require('./test/google.cjs')();
-  process.env.CHURCH_GATEWAY_KEY=google.key;
+  process.env.CHURCH_DEMO='1';
   process.env.CHURCH_SCRIPT_URL='https://script.google.com/macros/s/local/exec';
-  google.sheets.Members.push(['member@example.org','Jamie','member','North',''],['staff@example.org','Jordan','staff','North','']);
-  google.properties.set('staff:staff@example.org','preview-key-local');
   global.fetch=async(_,opts)=>{
     const payload=JSON.parse(opts.body);
     const result=google.post(payload);
-    if(payload.action==='request') console.log('Local preview code:',google.messages.at(-1)?.code);
     return {ok:true,json:async()=>result};
   };
 }

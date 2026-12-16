@@ -1,7 +1,7 @@
 // In-process Apps Script adapters for tests only. No network or mail.
 const vm=require('node:vm'),fs=require('node:fs'),crypto=require('node:crypto');
 function google(){
-  const properties=new Map(), messages=[], sheets={};
+  const properties=new Map(), messages=[], sheets={}, cache=new Map();
   const key=crypto.randomBytes(32).toString('hex');
   properties.set('GATEWAY_KEY',key);
   const book={
@@ -13,6 +13,7 @@ function google(){
     })
   };
   const env={
+    CacheService:{getScriptCache:()=>({get:key=>cache.get(key)||null,put:(key,value)=>cache.set(key,value)})},
     Date,JSON,console,ContentService:{MimeType:{JSON:'json'},createTextOutput:text=>({setMimeType:()=>text})},
     PropertiesService:{getScriptProperties:()=>({
       getProperty:k=>properties.get(k),setProperty:(k,v)=>properties.set(k,v),
@@ -29,6 +30,6 @@ function google(){
   for(const [name,fields] of Object.entries(schema)) sheets[name]=[Array.from(fields)];
   env.setup();
   const post=payload=>JSON.parse(env.doPost({postData:{contents:JSON.stringify(payload)}}));
-  return {sheets,post,messages,key,properties};
+  return {sheets,post,messages,key,properties,cache};
 }
 module.exports=google;

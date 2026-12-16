@@ -297,7 +297,8 @@ if(vercel){
   const hash=require('node:crypto').createHash('sha256');
   const shell=fs.readFileSync('pwa/index.html','utf8');
   fs.writeFileSync(output+'my-church.html',shell);
-  const content='const church='+JSON.stringify({links,address,welcome:h.message.split(' Take a look')[0].replace('"',''),videos,audio})+';';
+  const demo=process.env.CHURCH_DEMO==='1' || process.argv.includes('--demo');
+  const content='const church='+JSON.stringify({demo,links,address,welcome:h.message.split(' Take a look')[0].replace('"',''),videos,audio})+';';
   fs.writeFileSync(output+'pwa/content.js',content);
   hash.update(shell).update(content);
   for(const f of ['app.js','church.css','icon-192.png','icon-512.png','app.webmanifest']){

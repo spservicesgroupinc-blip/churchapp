@@ -1,6 +1,7 @@
 'use strict';
 const $=selector=>document.querySelector(selector);
 const main=$('main'), dialog=$('dialog'), statusLine=$('#status');
+if(church.demo) $('header a').insertAdjacentHTML('afterend','<span class="demo">Demo</span>');
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(action,label,id='',cls='')=>`<button class="${cls}" data-do="${action}" data-id="${esc(id)}">${esc(label)}</button>`;
 const outside=(url,label,cls='')=>`<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
@@ -123,19 +124,24 @@ function listen(id){
   const s=library().find(s=>s.id===id);
   if(!s) return;
   const path=/^https:\/\//i.test(s.link)?s.link:'';
-  const notes=state.me?form('note','<input type="hidden" name="id" value="'+esc(id)+'"><label>My private notes'+bodyField(new Map(state.notes).get(id),4000)+'</label>','Save notes'):button('login','Sign in to take notes');
+  const notes=state.me?form('note','<input type="hidden" name="id" value="'+esc(id)+'"><label>'+(church.demo?'Demo notes':'My private notes')+bodyField(new Map(state.notes).get(id),4000)+'</label>','Save notes'):button('login','Sign in to take notes');
   show(s.title,`<p>${esc(s.scripture)}</p>${!path?'Recording unavailable':/\.mp3($|\?)/i.test(path)?
     '<audio controls preload="none" src="'+esc(path)+'"></audio>'+outside(path,'Open recording ↗'):outside(path,'Watch sermon ↗','primary')}${notes}`);
 }
 function menu(){
-  show('My Church',`<div class="menu">${state.me?'<b>'+esc(state.me.name)+'</b>':button('login','Member sign-in')}
+  show('My Church',`<div class="menu">${state.me?'<b>'+esc(state.me.name)+(church.demo?(state.me.staff?' · Staff':' · Member'):'')+'</b>':button('login','Member sign-in')}
   ${state.me?.staff?button('staff','Staff tools'):''}
+  ${church.demo && state.me?button('login','Switch demo account'):''}
   ${button('calendar','Calendar')}${outside(church.links.giving,'Give ↗')}
   <a href="/about">Church information</a><a href="/contact">Contact & prayer</a>
   ${!matchMedia('(display-mode: standalone)').matches?button('install','Install My Church'):''}
   ${button('refresh','Refresh updates')}${state.me?button('logout','Sign out'):''}</div>`);
 }
 function login(){
+  if(church.demo) return show('Demo sign-in',`<p>Use a sample account to explore My Church.</p>
+    <div class="demo-pins"><span>Member <b>1234</b></span><span>Staff <b>5678</b></span></div>
+    ${form('demoLogin','<label>Demo PIN<input required autofocus name="pin" inputmode="numeric" autocomplete="off" pattern="[0-9]{4}" maxlength="4"></label>','Sign in')}
+    <small>Changes are temporary and visible only in this browser. Please use sample information.</small>`);
   show('Member sign-in',`<p>Use the email address on your church membership record.</p>
     ${form('request','<label>Email address<input type="email" autocomplete="email" required name="email" maxlength="254" autofocus></label>','Email me a code')}
     <a href="/contact">Need access? Contact the church →</a>`);
@@ -154,8 +160,8 @@ async function api(action,data={}){
     const key=dialog.querySelector('[name=staffKey]');
     if(key){key.parentElement.hidden=false;key.focus();}
   }
-  if(action==='load' && response.status===503) return blank();
   if(!response.ok || value.error) throw Object.assign(Error(value.error||'Please try again.'),{expired:value.expired});
+  if(Boolean(value.demo)!==Boolean(church.demo)) throw Error('My Church has changed. Close the app and reopen it to update.');
   return value;
 }
 function clearUser(){
@@ -172,7 +178,8 @@ function failure(err){return err instanceof TypeError || err instanceof SyntaxEr
 async function refresh(){
   const version=++generation;
   try {
-    const next=await api('load');
+    const result=await api('load');
+    const next=result.view||result;
     if(version!==generation) return;
     if(state.me && (!next.me||state.me.name!==next.me.name)) dialog.close();
     state=next;unavailable='';
@@ -194,7 +201,14 @@ async function mutate(action,data){
   const value=await api(action,data);
   if(action==='request') return verify(data.email);
   dialog.close();filter='All';
-  await refresh();
+  if(value.demo){
+    generation++;
+    state=value.view;
+    unavailable='';statusLine.textContent='';
+    if(action==='demoLogin') query='';
+    render();
+    if(action==='demoLogin') return;
+  } else await refresh();
   if(!unavailable && action!=='verify') message(action==='note'?'Notes saved.':action==='pray'?'Prayer acknowledged.':'Shared successfully.',true);
 }
 async function run(task){
@@ -248,7 +262,10 @@ document.addEventListener('click',e=>{
     case 'refresh':dialog.close();return run(refresh);
     case 'logout':return run(async()=>{
       clearUser();
-      try{await api('logout');}
+      try{
+        const result=await api('logout');
+        if(result.demo){state=result.view;render();return;}
+      }
       catch{throw Error('Sign-out couldn’t be confirmed. Reconnect and try again before sharing this device.');}
       await refresh();
     });

@@ -21,6 +21,12 @@ header,.between,.actions,.filters{display:flex;align-items:center;justify-conten
 header{height:72px;border-bottom:1px solid var(--rule);margin-bottom:26px}
 header a{gap:6px;font-family:var(--serif);font-size:1.32rem;letter-spacing:-.025em;font-weight:600;color:var(--ink)}
 header img{width:48px;height:48px;margin-left:-8px;mix-blend-mode:multiply}
+.demo{margin-right:auto;font-size:.72rem;font-weight:700;color:var(--brick);background:#f8ede7;padding:2px 7px;border-radius:5px}
+.demo-pins{display:flex;gap:10px 24px;flex-wrap:wrap;color:var(--soft)}
+.demo-pins b{color:var(--ink);letter-spacing:.08em}
+[data-action=demoLogin] input{letter-spacing:.3em;font-size:1.25rem}
+[data-action=demoLogin]+small{margin-top:15px}
+@media(max-width:370px){header a{font-size:1.1rem}header img{width:38px;height:38px}header{gap:5px}}
 header button,[aria-label="Close"]{width:44px;justify-content:center;color:var(--ink);margin-right:-9px;font-size:1.85rem}
 .between>button{flex-shrink:0;font-size:.94rem}
 .between>[aria-label="Close"]{font-size:1.85rem}
