@@ -1,5 +1,5 @@
 {
-  "id":"/my-church","name":"Church at Garrett · My Church","short_name":"My Church",
+  "id":"/my-church","name":"Church at Garrett · MyChurchApp","short_name":"MyChurchApp",
   "display":"standalone","start_url":"/my-church","scope":"/my-church",
   "background_color":"#fdfbf7","theme_color":"#fdfbf7",
   "icons":[

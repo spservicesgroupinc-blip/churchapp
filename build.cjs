@@ -67,8 +67,12 @@ function link(to, text, cls='textlink', symbol='arrow') {
   return `<a class="${cls}" href="${href}" ${href.startsWith('https:')?'target="_blank" rel="noopener"':''}>${text}${symbol?icon(symbol):''}</a>`;
 }
 const brand = '<a href="#home" aria-label="Church at Garrett home" class="brand"><img alt="Church at Garrett · A Community Church" src="assets/logo.png"></a>';
-const login = vercel ? `<a class="login" href="/my-church">${icon('user')}My Church</a>` :
-  preview || loginUrl ? `<a class="login" href="${loginUrl || '#login'}">${icon('user')}Log In</a>` : '';
+const appUrl=vercel?'/my-church':loginUrl || (preview?'#login':null);
+const login=appUrl?`<a class="login" href="${appUrl}"><img src="pwa/icon-192.png" width="42" height="42" alt=""><span>MyChurchApp<small>Member sign-in</small></span></a>`:'';
+if(staging && !vercel && appUrl){
+  fs.mkdirSync(output+'pwa',{recursive:true});
+  fs.copyFileSync('pwa/icon-192.png',output+'pwa/icon-192.png');
+}
 const quickLinks=[['visit','pin','Visit'],['watch','play','Watch'],['calendar','calendar','Calendar'],['give','heart','Give']];
 const header = `<nav class="rail" aria-label="Main">
   <button type="button" aria-label="Open menu" class="toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">${icon('menu')}Menu</button>
@@ -316,7 +320,7 @@ if(vercel){
   for(const page of ['signup','signin']){
     const signup=page==='signup';
     const markup=demo?account(signup):'<div class="account-links"><a href="/my-church">Continue to member sign-in →</a><a href="/">Church website</a></div>';
-    const html=shell.replace('<title>My Church','<title>'+(signup?'Create account':'Sign in')+' · My Church')
+    const html=shell.replace('<title>MyChurchApp','<title>'+(signup?'Create account':'Sign in')+' · MyChurchApp')
       .replace(/<body>[\s\S]*?<dialog/,`<body class="account-page">
 <div id="status" role="status"></div>
 <main tabindex="-1">${markup}<noscript>Enable JavaScript to sign in.</noscript></main>

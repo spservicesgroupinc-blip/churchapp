@@ -25,6 +25,8 @@ for(const page of ['signup','signin']){
 }
 for(const item of ['pwa','my-church.html','my-church-sw.js','pwa/church.css','pwa/app.js','pwa/content.js','pwa/app.webmanifest','pwa/icon-192.png','pwa/icon-512.png']) expected.add(item);
 const manifest=JSON.parse(read('pwa/app.webmanifest'));
+assert.equal(manifest.short_name,'MyChurchApp');
+assert(read('my-church.html').includes('<title>MyChurchApp · Church at Garrett</title>'));
 assert.equal(manifest.start_url,'/my-church');
 assert.equal(manifest.scope,manifest.start_url);
 assert(!read('my-church-sw.js').includes('__VERSION__'));
@@ -32,7 +34,7 @@ function checkReference(ref, source) {
   if (/^(?:https:|mailto:|tel:|#)/.test(ref) || routes.has(ref)) return;
   const name = ref.replace(/^\//,'');
   assert(files.has(name), source+' references a missing file or page: '+ref);
-  assert(/^(?:(?:church|assets\/christmas)\.(css|js)|assets\/[\w/-]+\.(?:jpg|jpeg|png|woff2))$/.test(name), 'Unexpected file reference: '+name);
+  assert(/^(?:pwa\/icon-192\.png|(?:church|assets\/christmas)\.(css|js)|assets\/[\w/-]+\.(?:jpg|jpeg|png|woff2))$/.test(name), 'Unexpected file reference: '+name);
   expected.add(name);
   if(name.endsWith('.woff2') && !name.endsWith('/italic.woff2')) expected.add(name.replace('.woff2','-LICENSE.txt'));
 }
@@ -51,7 +53,9 @@ for(const file of pages){
     assert(invitation.includes('December 20, 2026 at 10 AM'));
   }
   if(file==='404.html') continue;
-  assert(html.includes('class="login" href="/my-church"'),file+' needs a My Church link');
+  const appLinks=html.match(/<a class="login" href="\/my-church">.*?<\/a>/g)||[];
+  assert.equal(appLinks.length,2,file+' needs the app in the rail and menu');
+  for(const item of appLinks) assert(item.includes('pwa/icon-192.png') && item.includes('MyChurchApp<small>Member sign-in</small>'),file+' needs the member app label and icon');
   const route=file==='index.html' ? '/' : '/'+file.slice(0,-5);
   const url='https://churchatgarrett.org'+route;
   assert(sitemap.includes('<loc>'+url+'</loc>'), 'Missing sitemap entry: '+url);

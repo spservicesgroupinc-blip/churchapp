@@ -251,7 +251,7 @@ figcaption{height:53px;padding-top:20px;justify-content:center;gap:8px;font-weig
 
 
 
-:root{--ease-out:cubic-bezier(.2,.78,.25,1);--rail:98px}
+:root{--ease-out:cubic-bezier(.2,.78,.25,1);--rail:6.625rem}
 html{scroll-padding-block:20px}
 body:has(.rail){padding-left:var(--rail)}
 header{position:fixed;inset:0 auto 0 0;width:var(--rail);background:#091e30;color:white;border-right:1px solid #ffffff1c;z-index:5}
@@ -264,6 +264,13 @@ header{position:fixed;inset:0 auto 0 0;width:var(--rail);background:#091e30;colo
 .rail .login,.rail a:last-child:not(.login){margin-top:auto}
 .rail :is(a,button):hover,.rail [aria-current]{color:#ffd0aa;background:#ffffff0d}
 .rail :is(a,button):focus-visible{outline-offset:-5px}
+.login img{display:block;flex:none;border-radius:23%;background:white}
+.login span{display:block;line-height:1.15;font-weight:750;letter-spacing:-.035em}
+.login small{display:block;margin-top:3px;color:#ffcc9e;font-size:.8em;font-weight:550;letter-spacing:0}
+.rail .login{min-height:96px;gap:8px;text-align:center;font-size:.84rem;border-top:1px solid #ffffff26}
+.rail .login img{width:36px;height:36px}
+.drawer-actions:has(.login){flex-wrap:wrap;gap:16px 22px}
+.drawer-actions .login{gap:11px;font-size:1.08rem}
 .rail [aria-current]:before{position:absolute;content:"";left:0;width:3px;top:20%;height:60%;background:currentColor}
 .rail svg{transition:transform .3s var(--ease-out)}
 .rail :is(a,button):hover svg{transform:translateY(-3px)}
@@ -308,7 +315,8 @@ html:has(#drawer[open]){overflow:hidden}
 .drawer-visit strong{font:500 1.8rem/1.4 Newsreader,Georgia,serif}
 .drawer-visit .textlink{color:#fff;font-size:.93rem;border-bottom:none;min-height:44px}
 @media(min-width:901px) and (max-width:1150px){
-  :root{--rail:82px}
+  :root{--rail:6.125rem}
+  .rail .login{font-size:.79rem}
   .hero-copy{width:68%}
   .times .wrap{width:94%}
   .times a{flex-direction:column;align-items:start;gap:8px}
@@ -323,6 +331,9 @@ html:has(#drawer[open]){overflow:hidden}
   .rail :is(a,button){min-height:100%;flex:1;margin:0;gap:6px;font-size:.76rem}
   .rail .toggle .icon,.rail .icon{width:23px;height:23px}
   .rail [aria-current]:before{inset:0 20% auto;height:2px;width:60%}
+  .rail .login{flex:0 0 clamp(6.125rem,25vw,8.5rem);min-height:100%;margin:0;gap:3px;border-top:none;border-left:1px solid #ffffff26;font-size:.78rem}
+  .rail .login img{width:26px;height:26px}
+  .rail .login small{margin-top:1px;font-size:.68rem}
   .rail:has(.login) .shortcut:has(.calendar){display:none}
   .landing .hero .scenery{object-position:66% center}
   .landing .hero .wrap{min-height:605px;padding-top:148px}
@@ -342,6 +353,7 @@ html:has(#drawer[open]){overflow:hidden}
 @media(max-height:550px) and (min-width:901px){.rail{padding:4px 0}.rail :is(a,button){min-height:60px}}
 @keyframes panel-in{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes panel-out{from{transform:none}to{transform:translateX(-100%)}}
+@media(max-height:660px) and (min-width:901px){.rail .login{min-height:80px;gap:5px}.rail .login img{width:29px;height:29px}}
 @keyframes dim-out{from{opacity:1}to{opacity:0}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes lift{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}

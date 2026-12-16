@@ -51,16 +51,19 @@ function home(){
   const latest=kind=>state.posts.find(p=>p.kind===kind);
   const pastor=latest('Pastor'),alert=latest('Alert'),notice=latest('Announcement');
   const live=now>=next.time-10*60000;
-  const greeting=me?'Good '+(hour<12?'morning':hour<17?'afternoon':'evening')+', '+me.name.split(' ')[0]:'Welcome to Church at Garrett';
+  const greeting=me?'Good '+(hour<12?'morning':hour<17?'afternoon':'evening')+', '+me.name.split(' ')[0]:'';
   const day=stamp(next.time,{day:'numeric'})===stamp(now,{day:'numeric'})?'Today':stamp(next.time,{weekday:'long'});
   const text=pastor?.body||church.welcome;
-  return `<div class="between"><h1>My Church</h1>${me?'':button('login','Sign in')}</div>
-    <p class="sub">${esc(greeting)}</p>
+  return `<h1>MyChurchApp</h1>
+    ${me?`<p class="sub">${esc(greeting)}</p>`:`<div class="member-intro">
+      <p>Church at Garrett members can sign in to follow their group, share prayer requests and save personal sermon notes.</p>
+      <div class="member-links">${button('login','Member sign-in','','primary')}
+      ${church.demo?'<a href="/signup">Create account →</a>':''}</div>
+    </div>`}
     ${alert?`<p class="alert">${esc(alert.body)}</p>`:''}
     <section class="hero"><h2>${next.title}</h2>
       <div class="between"><span>${day} at ${clock(next.time)}</span>
       ${live?outside(church.links.facebook,'Watch live ↗'):outside(church.links.directions,'Directions ↗')}</div></section>
-    ${church.demo && !me?'<div class="join">New to My Church? <a href="/signup">Create account →</a></div>':''}
     ${notice?`<section><h2>Church news</h2><p>${esc(notice.body)}</p></section>`:''}
     <section class="pastor"><img src="/assets/tom.jpg" alt="Pastor Tom and Laurie"><div>
     <h2>From Pastor Tom</h2><p>${esc(text.slice(0,120))}${text.length>120?'…':''}</p>
@@ -132,13 +135,13 @@ function listen(id){
     '<audio controls preload="none" src="'+esc(path)+'"></audio>'+outside(path,'Open recording ↗'):outside(path,'Watch sermon ↗','primary')}${notes}`);
 }
 function menu(){
-  show('My Church',`<div class="menu">${state.me?'<b>'+esc(state.me.name)+(church.demo?(state.me.staff?' · Staff':' · Member'):'')+'</b>':button('login','Member sign-in')}
+  show('MyChurchApp',`<div class="menu">${state.me?'<b>'+esc(state.me.name)+(church.demo?(state.me.staff?' · Staff':' · Member'):'')+'</b>':button('login','Member sign-in')}
   ${state.me?.staff?button('staff','Staff tools'):''}
   ${church.demo && state.me?button('sample','Switch demo account'):''}
   <a href="/">← Church website</a>
   ${button('calendar','Calendar')}${outside(church.links.giving,'Give ↗')}
   <a href="/about">Church information</a><a href="/contact">Contact & prayer</a>
-  ${!matchMedia('(display-mode: standalone)').matches?button('install','Install My Church'):''}
+  ${!matchMedia('(display-mode: standalone)').matches?button('install','Install MyChurchApp'):''}
   ${button('refresh','Refresh updates')}${state.me?button('logout','Sign out'):''}</div>`);
 }
 function sampleLogin(){
@@ -168,7 +171,7 @@ async function api(action,data={}){
     if(key){key.parentElement.hidden=false;key.focus();}
   }
   if(!response.ok || value.error) throw Object.assign(Error(value.error||'Please try again.'),{expired:value.expired});
-  if(Boolean(value.demo)!==Boolean(church.demo)) throw Error('My Church has changed. Close the app and reopen it to update.');
+  if(Boolean(value.demo)!==Boolean(church.demo)) throw Error('MyChurchApp has changed. Close the app and reopen it to update.');
   return value;
 }
 function clearUser(){
@@ -291,7 +294,7 @@ document.addEventListener('click',e=>{
     }
     case 'install':
       if(installPrompt){installPrompt.prompt();installPrompt=null;return;}
-      return show('Install My Church','<p>On iPhone, open this page in Safari and choose Share, then Add to Home Screen.</p><p>On Android, open the browser menu and choose Install app or Add to Home screen.</p>');
+      return show('Install MyChurchApp','<p>On iPhone, open this page in Safari and choose Share, then Add to Home Screen.</p><p>On Android, open the browser menu and choose Install app or Add to Home screen.</p>');
     case 'refresh':dialog.close();return run(refresh);
     case 'logout':return run(async()=>{
       clearUser();

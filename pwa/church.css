@@ -24,8 +24,11 @@ header img{width:48px;height:48px;margin-left:-8px;mix-blend-mode:multiply}
 header a span{line-height:1.12}
 header a small{margin-top:4px;color:var(--brick);font:650 .82rem/1.15 "DM Sans",sans-serif;letter-spacing:0}
 .demo{margin-right:auto;font-size:.72rem;font-weight:700;color:var(--brick);background:#f8ede7;padding:2px 7px;border-radius:5px}
-.join,.switch{display:flex;align-items:center;justify-content:center;gap:0 7px;flex-wrap:wrap;color:var(--soft);font-size:.93rem}
-.join{margin:8px 0 -10px}
+.switch{display:flex;align-items:center;justify-content:center;gap:0 7px;flex-wrap:wrap;color:var(--soft);font-size:.93rem}
+.member-intro{margin:8px 0 24px}
+.member-links{display:flex;align-items:center;flex-wrap:wrap;gap:4px clamp(12px,4vw,22px);margin-top:16px;font-size:.94rem}
+.member-links .primary{width:auto;margin:0;padding:11px 18px}
+@media(max-width:370px){.member-links{font-size:.86rem}.member-links .primary{padding-inline:11px}}
 .demo-pins{display:flex;gap:10px 24px;flex-wrap:wrap;color:var(--soft)}
 .demo-pins b{color:var(--ink);letter-spacing:.08em}
 [data-action=demoLogin] input{letter-spacing:.3em;font-size:1.25rem}
