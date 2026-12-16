@@ -21,7 +21,8 @@ if (loginUrl !== null) {
 if (staging) {
   fs.mkdirSync(output, {recursive:true});
   fs.mkdirSync(output+'assets/fonts', {recursive:true});
-  for(const asset of ['logo.png','chapel.jpg','entrance.jpeg','tom.jpg','brandon.jpg','reyes.jpg','cordes.jpg']){
+  for(const asset of ['logo.png','chapel.jpg','entrance.jpeg','tom.jpg','brandon.jpg','reyes.jpg','cordes.jpg',
+    'christmas-sunday.jpg','christmas-mobile.jpg','christmas.css','christmas.js']){
     fs.copyFileSync('assets/'+asset,output+'assets/'+asset);
   }
   for(const font of ['dm-sans','newsreader','italic','playfair-display','space-grotesk']){
@@ -254,6 +255,19 @@ if(preview) {
     </section>`];
 }
 const file = id => (id === 'home' ? 'index' : id) + '.html';
+const christmas = `<template id="christmas-invitation">
+    <dialog class="christmas" aria-label="Christmas Sunday Service at Church at Garrett" aria-describedby="christmas-details">
+      <div class="christmas-card">
+        <button type="button" aria-label="Close invitation" autofocus>${icon('close')}</button>
+        <picture>
+          <source media="(max-width:660px) and (orientation:portrait)" srcset="assets/christmas-mobile.jpg">
+          <img src="assets/christmas-sunday.jpg" alt="">
+        </picture>
+        <p id="christmas-details" hidden>Sunday, December 20, 2026 at 10 AM. ${address}.</p>
+        <a href="#visit">Plan your visit ${icon('arrow')}</a>
+      </div>
+    </dialog>
+  </template>`;
 const pageNav = `<nav class="page-nav" aria-label="Page navigation"><div class="wrap">
   <a href="#home" data-back>${icon('arrow')}Back</a>
   <a href="#home">${icon('home')}Home</a>
@@ -267,7 +281,7 @@ function writePage(id, variant='welcome') {
   const menu = header.replace(`href="#${current}"`,`aria-current="page" href="#${current}"`);
   const body = `<header>${menu}</header><noscript><nav class="plain-nav">${menuItems.map(([slug,name])=>link(slug,name,"","")).join("")}</nav></noscript>${drawer(current)}
   <main id="main" tabindex="-1">${page ? pageNav : ''}${content}</main>
-  <footer>${footer}</footer>`.replace(/href="#([a-z]+)"/g,(_,slug)=>{
+  <footer>${footer}</footer>${id==='home' && variant==='welcome'?'\n  '+christmas:''}`.replace(/href="#([a-z]+)"/g,(_,slug)=>{
     if (slug!=='home' && !pages[slug]) throw new Error('Missing page '+slug);
     return 'href="'+(vercel ? route(slug) : file(slug))+'"';
   });
@@ -281,7 +295,7 @@ function writePage(id, variant='welcome') {
   <title>${title}</title>
   <link rel="stylesheet" href="church.css">
   ${vercel?'<style>@view-transition{navigation:auto}</style>':''}
-  <script src="church.js" defer></script>
+  <script src="church.js" defer></script>${id==='home' && variant==='welcome'?'\n  <link rel="stylesheet" href="assets/christmas.css">\n  <script src="assets/christmas.js" defer></script>':''}
   <noscript><style>body:has(.rail){padding:0}.rail,header{display:none}.plain-nav{display:flex;gap:18px;flex-wrap:wrap;padding:20px}</style></noscript>
 </head>
 <body class="${variant}${id==='home' && variant==='welcome'?' landing':''}">

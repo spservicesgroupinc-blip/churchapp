@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="church.css">
   
   <script src="church.js" defer></script>
+  <link rel="stylesheet" href="assets/christmas.css">
+  <script src="assets/christmas.js" defer></script>
   <noscript><style>body:has(.rail){padding:0}.rail,header{display:none}.plain-nav{display:flex;gap:18px;flex-wrap:wrap;padding:20px}</style></noscript>
 </head>
 <body class="welcome landing">
@@ -69,5 +71,18 @@
   <div><a class="" href="contact.html" >Request Prayer</a><br><a class="" href="https://www.google.com/maps/dir/?api=1&destination=1370+S+Randolph+St+Garrett+IN+46738" target="_blank" rel="noopener">Get Directions</a></div></div>
   <div class="credit">© 2026 Church at Garrett <a class="" href="index.html" >Back to home<svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a></div>
 </div></footer>
+  <template id="christmas-invitation">
+    <dialog class="christmas" aria-label="Christmas Sunday Service at Church at Garrett" aria-describedby="christmas-details">
+      <div class="christmas-card">
+        <button type="button" aria-label="Close invitation" autofocus><svg class="icon close" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l16 16M4 20 20 4"/></svg></button>
+        <picture>
+          <source media="(max-width:660px) and (orientation:portrait)" srcset="assets/christmas-mobile.jpg">
+          <img src="assets/christmas-sunday.jpg" alt="">
+        </picture>
+        <p id="christmas-details" hidden>Sunday, December 20, 2026 at 10 AM. 1370 S Randolph St, Garrett, IN 46738.</p>
+        <a href="visit.html">Plan your visit <svg class="icon arrow" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+      </div>
+    </dialog>
+  </template>
 </body>
 </html>

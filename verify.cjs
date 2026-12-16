@@ -32,7 +32,7 @@ function checkReference(ref, source) {
   if (/^(?:https:|mailto:|tel:|#)/.test(ref) || routes.has(ref)) return;
   const name = ref.replace(/^\//,'');
   assert(files.has(name), source+' references a missing file or page: '+ref);
-  assert(/^(?:church\.(css|js)|assets\/[\w/-]+\.(?:jpg|jpeg|png|woff2))$/.test(name), 'Unexpected file reference: '+name);
+  assert(/^(?:(?:church|assets\/christmas)\.(css|js)|assets\/[\w/-]+\.(?:jpg|jpeg|png|woff2))$/.test(name), 'Unexpected file reference: '+name);
   expected.add(name);
   if(name.endsWith('.woff2') && !name.endsWith('/italic.woff2')) expected.add(name.replace('.woff2','-LICENSE.txt'));
 }
@@ -43,7 +43,13 @@ for(const file of pages){
   publicText.push(html.split('<body')[1].replace(/<\/?(?:a|em|strong)\b[^>]*>/g,'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' '));
   assert.equal(html.match(/<h1>/g)?.length, 1, file+' needs one main heading');
   assert(!/undefined|compare\.html|Login preview|login\.html/.test(html), file+' contains preview material');
-  for(const [,ref] of html.matchAll(/(?:href|src)="([^"]+)"/g)) checkReference(ref,file);
+  for(const [,ref] of html.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) checkReference(ref,file);
+  assert.equal(html.includes('id="christmas-invitation"'),file==='index.html','Invitation belongs only on the homepage');
+  if(file==='index.html'){
+    const invitation=html.match(/<template id="christmas-invitation">([\s\S]*?)<\/template>/)[1];
+    assert(invitation.includes('href="/visit"') && invitation.includes('assets/christmas-mobile.jpg'));
+    assert(invitation.includes('December 20, 2026 at 10 AM'));
+  }
   if(file==='404.html') continue;
   assert(html.includes('class="login" href="/my-church"'),file+' needs a My Church link');
   const route=file==='index.html' ? '/' : '/'+file.slice(0,-5);

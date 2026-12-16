@@ -1,0 +1,41 @@
+html:has(.christmas[open]){overflow:hidden}
+.christmas{
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:min(92vw,920px);
+  width:min(92vw,920px,max(540px,140dvh));
+  max-width:none;
+  max-height:94dvh;
+  padding:0;
+  border:0;
+  border-radius:12px;
+  color:var(--ink);
+  background:#fcf5e5;
+  box-shadow:0 18px 80px #04121e66;
+  overscroll-behavior:contain;
+}
+.christmas::backdrop{background:rgba(6,23,37,.68);backdrop-filter:blur(4px)}
+.christmas-card{position:relative;container-type:inline-size}
+.christmas picture,.christmas img{display:block;width:100%;height:auto}
+.christmas button{
+  position:absolute;z-index:1;right:10px;top:10px;display:grid;place-items:center;
+  width:44px;height:44px;border-radius:50%;background:#fffcf4;color:var(--ink);
+  border:1px solid #102f492b;box-shadow:0 2px 9px #102f4926;
+}
+.christmas a{
+  position:absolute;top:87.75%;left:50%;transform:translate(-50%,-50%);
+  display:flex;align-items:center;justify-content:center;gap:.7em;
+  width:max(166px,21cqi);height:max(44px,5.65cqi);border-radius:7px;
+  color:white;background:var(--ink);font-size:clamp(15px,1.9cqi,18px);font-weight:650;
+}
+.christmas a:hover,.christmas button:hover{background:var(--red);color:white}
+@media(max-width:660px) and (orientation:portrait){
+  .christmas{width:min(94vw,440px);width:min(94vw,440px,max(300px,67dvh))}
+  .christmas a{top:88.33%;width:max(152px,46cqi);height:max(44px,12.25cqi);font-size:clamp(14px,4.1cqi,18px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .christmas[open]{animation:christmas-in .68s ease-out both}
+  .christmas[open]::backdrop{animation:christmas-in .42s ease-out both}
+}
+@keyframes christmas-in{from{opacity:0}to{opacity:1}}
