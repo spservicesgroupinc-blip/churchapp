@@ -135,6 +135,7 @@ function menu(){
   show('My Church',`<div class="menu">${state.me?'<b>'+esc(state.me.name)+(church.demo?(state.me.staff?' · Staff':' · Member'):'')+'</b>':button('login','Member sign-in')}
   ${state.me?.staff?button('staff','Staff tools'):''}
   ${church.demo && state.me?button('sample','Switch demo account'):''}
+  <a href="/">← Church website</a>
   ${button('calendar','Calendar')}${outside(church.links.giving,'Give ↗')}
   <a href="/about">Church information</a><a href="/contact">Contact & prayer</a>
   ${!matchMedia('(display-mode: standalone)').matches?button('install','Install My Church'):''}

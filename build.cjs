@@ -301,7 +301,7 @@ if(vercel){
   const account=require('./pwa/account.cjs');
   for(const page of ['signup','signin']){
     const signup=page==='signup';
-    const markup=demo?account(signup):'<a href="/my-church">Continue to member sign-in →</a>';
+    const markup=demo?account(signup):'<div class="account-links"><a href="/my-church">Continue to member sign-in →</a><a href="/">Church website</a></div>';
     const html=shell.replace('<title>My Church','<title>'+(signup?'Create account':'Sign in')+' · My Church')
       .replace(/<body>[\s\S]*?<dialog/,`<body class="account-page">
 <div id="status" role="status"></div>

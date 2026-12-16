@@ -11,9 +11,12 @@ const files = new Set(fs.readdirSync(root, {recursive:true}).map(name => name.re
 const read = name => fs.readFileSync(root+'/'+name, 'utf8');
 const expected = new Set([...pages, 'robots.txt', 'sitemap.xml', 'church.js', 'church.css', 'assets', 'assets/fonts']);
 routes.add('/my-church');
+assert(read('my-church.html').includes('<header><a href="/">'),'My Church needs a link to the main site');
+assert(read('pwa/app.js').includes('<a href="/">← Church website</a>'),'App menu needs a website link');
 for(const page of ['signup','signin']){
   expected.add(page+'.html');
   const html=read(page+'.html');
+  assert(html.includes('href="/"') && html.includes('href="/my-church"'),page+' needs both return links');
   if(read('pwa/content.js').includes('"demo":true')){
     assert(html.includes('data-action="'+page+'"'));
     assert.deepEqual([...html.matchAll(/<input [^>]*name="([^"]+)"/g)].map(m=>m[1]),['email','password']);

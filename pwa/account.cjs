@@ -1,9 +1,12 @@
 // Render both account pages at build time so their links and forms work on first paint.
 module.exports=function account(signup){
   const title=signup?'Join My Church':'Welcome back';
-  return `<div class="account">
+  return `<div class="account-links" role="navigation" aria-label="Site navigation">
+    <a href="/my-church">← Back to My Church</a>
+    <a href="/">Church website</a>
+  </div>
+  <div class="account">
     <div class="account-photo">
-      <a href="/my-church" aria-label="Continue as guest">×</a>
       <span>Church at Garrett</span><h1>${title}</h1>
     </div>
     <div class="account-content">
