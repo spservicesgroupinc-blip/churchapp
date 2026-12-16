@@ -11,6 +11,15 @@ const files = new Set(fs.readdirSync(root, {recursive:true}).map(name => name.re
 const read = name => fs.readFileSync(root+'/'+name, 'utf8');
 const expected = new Set([...pages, 'robots.txt', 'sitemap.xml', 'church.js', 'church.css', 'assets', 'assets/fonts']);
 routes.add('/my-church');
+for(const page of ['signup','signin']){
+  expected.add(page+'.html');
+  const html=read(page+'.html');
+  if(read('pwa/content.js').includes('"demo":true')){
+    assert(html.includes('data-action="'+page+'"'));
+    assert.deepEqual([...html.matchAll(/<input [^>]*name="([^"]+)"/g)].map(m=>m[1]),['email','password']);
+    assert(html.includes('href="/'+(page==='signup'?'signin':'signup')+'"'));
+  }
+}
 for(const item of ['pwa','my-church.html','my-church-sw.js','pwa/church.css','pwa/app.js','pwa/content.js','pwa/app.webmanifest','pwa/icon-192.png','pwa/icon-512.png']) expected.add(item);
 const manifest=JSON.parse(read('pwa/app.webmanifest'));
 assert.equal(manifest.start_url,'/my-church');

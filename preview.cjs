@@ -37,7 +37,7 @@ http.createServer(async (req,res)=>{
   if(req.method!=='GET' && req.method!=='HEAD')return fail();
   const file=path.resolve(root,'.'+(url.pathname==='/'?'/index':url.pathname)+(path.extname(url.pathname)?'':'.html'));
   if(!file.startsWith(root+path.sep)||!fs.existsSync(file)||!fs.statSync(file).isFile())return fail();
-  for(const rule of require('./vercel.json').headers)if(rule.source===url.pathname||rule.source==='/(.*)'){
+  for(const rule of require('./vercel.json').headers)if(new RegExp('^'+rule.source+'$').test(url.pathname)){
     for(const header of rule.headers)res.setHeader(header.key,header.value);
   }
   res.setHeader('Content-Type',mime[path.extname(file)]||'text/plain');

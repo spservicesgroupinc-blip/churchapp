@@ -298,6 +298,17 @@ if(vercel){
   const shell=fs.readFileSync('pwa/index.html','utf8');
   fs.writeFileSync(output+'my-church.html',shell);
   const demo=!process.env.CHURCH_GATEWAY_KEY || process.argv.includes('--demo');
+  const account=require('./pwa/account.cjs');
+  for(const page of ['signup','signin']){
+    const signup=page==='signup';
+    const markup=demo?account(signup):'<a href="/my-church">Continue to member sign-in →</a>';
+    const html=shell.replace('<title>My Church','<title>'+(signup?'Create account':'Sign in')+' · My Church')
+      .replace(/<body>[\s\S]*?<dialog/,`<body class="account-page">
+<div id="status" role="status"></div>
+<main tabindex="-1">${markup}<noscript>Enable JavaScript to sign in.</noscript></main>
+<dialog`);
+    fs.writeFileSync(output+page+'.html',html);
+  }
   const content='const church='+JSON.stringify({demo,links,address,welcome:h.message.split(' Take a look')[0].replace('"',''),videos,audio})+';';
   fs.writeFileSync(output+'pwa/content.js',content);
   hash.update(shell).update(content);

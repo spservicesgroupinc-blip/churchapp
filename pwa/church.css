@@ -73,11 +73,14 @@ dialog::backdrop{background:#0b223c70}
 body:has(dialog[open]){overflow:hidden}
 dialog p:not(:empty){margin:10px 0}
 dialog [role=alert]{color:var(--brick)}
-dialog:has(.account){width:min(460px,100%);padding:0}
+.account-page{display:grid;place-items:center;max-width:none;min-height:100dvh;padding:24px;background:#f2efe9}
+.account-page main{width:min(100%,940px)}
+.account{display:grid;grid-template-columns:1fr 1fr;border-radius:22px;overflow:hidden;background:var(--paper);box-shadow:0 14px 60px #102f4915}
 .account-photo{position:relative;display:flex;flex-direction:column;justify-content:end;min-height:clamp(140px,23dvh,205px);padding:24px var(--pad);color:#fff;background:linear-gradient(180deg,rgba(8,31,48,.03),rgba(8,31,48,.9)),url(/assets/chapel.jpg) center 45%/cover}
 .account-photo span{font-size:.73rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase}
-.account-photo h2{font-size:clamp(2rem,9vw,2.65rem);margin-top:9px;line-height:1}
-.account-photo button{position:absolute;top:12px;right:12px;margin:0;background:var(--paper);border-radius:50%;font:400 1.65rem/1 "DM Sans",sans-serif}
+.account-photo h1{font-size:clamp(2rem,9vw,2.65rem);margin-top:9px;line-height:1}
+.account-photo a{position:absolute;top:14px;left:14px;width:44px;justify-content:center;background:var(--paper);color:var(--ink);border-radius:50%;font:400 1.65rem/1 "DM Sans",sans-serif}
+.account-content [role=alert]:not(:empty){margin-top:12px;color:var(--brick)}
 .account-content{padding:22px var(--pad) max(18px,env(safe-area-inset-bottom))}
 .account-content>p:not(:empty){margin:0}
 .account-content label{display:block;font-size:.93rem}
@@ -93,7 +96,9 @@ dialog:has(.account){width:min(460px,100%);padding:0}
 .account-content .primary:disabled{opacity:.75}
 .account-content .switch{margin-top:10px}
 .account-content .sample{width:100%;justify-content:center;border-top:1px solid var(--rule);color:var(--soft);margin-top:6px;padding-top:10px;font-size:.9rem}
-@media(max-height:610px){.account-photo{min-height:100px;padding-block:16px}.account-photo span{display:none}.account-content{padding-block:14px}.account-content>p{display:none}.account-content form{margin-top:0}}
+@media(min-width:801px){.account-photo{padding-bottom:42px}.account-content{padding:46px 38px 36px}}
+@media(max-width:800px){.account{display:block}.account-page main{max-width:460px}}
+@media(max-width:510px){.account-page{padding:0;align-items:start;background:var(--paper)}.account-page main{max-width:none}.account{border-radius:0;box-shadow:none}.account-photo{padding-top:calc(68px + env(safe-area-inset-top))}.account-photo a{top:calc(10px + env(safe-area-inset-top))}}
 .menu>*{width:100%;color:var(--ink);padding:14px 0;border-bottom:1px solid var(--rule)}
 .menu b{display:block;color:var(--brick)}
 [aria-busy=true] button{cursor:progress}
