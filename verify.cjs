@@ -2,7 +2,6 @@
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const config = require('./vercel.json');
-const app = require('./app.config.json');
 const production = process.env.VERCEL_ENV === 'production';
 const root = config.outputDirectory;
 const slugs = ['index', 'about', 'beliefs', 'visit', 'calendar', 'contact', 'give', 'ministries', 'watch', 'listen', 'sermons'];
@@ -11,6 +10,12 @@ const routes = new Set(slugs.map(s => s==='index' ? '/' : '/'+s));
 const files = new Set(fs.readdirSync(root, {recursive:true}).map(name => name.replaceAll('\\','/')));
 const read = name => fs.readFileSync(root+'/'+name, 'utf8');
 const expected = new Set([...pages, 'robots.txt', 'sitemap.xml', 'church.js', 'church.css', 'assets', 'assets/fonts']);
+routes.add('/my-church');
+for(const item of ['pwa','my-church.html','my-church-sw.js','pwa/church.css','pwa/app.js','pwa/content.js','pwa/app.webmanifest','pwa/icon-192.png','pwa/icon-512.png']) expected.add(item);
+const manifest=JSON.parse(read('pwa/app.webmanifest'));
+assert.equal(manifest.start_url,'/my-church');
+assert.equal(manifest.scope,manifest.start_url);
+assert(!read('my-church-sw.js').includes('__VERSION__'));
 function checkReference(ref, source) {
   if (/^(?:https:|mailto:|tel:|#)/.test(ref) || routes.has(ref)) return;
   const name = ref.replace(/^\//,'');
@@ -28,7 +33,7 @@ for(const file of pages){
   assert(!/undefined|compare\.html|Login preview|login\.html/.test(html), file+' contains preview material');
   for(const [,ref] of html.matchAll(/(?:href|src)="([^"]+)"/g)) checkReference(ref,file);
   if(file==='404.html') continue;
-  assert.equal(html.includes('class="login"'), Boolean(app.loginUrl), file+' login state');
+  assert(html.includes('class="login" href="/my-church"'),file+' needs a My Church link');
   const route=file==='index.html' ? '/' : '/'+file.slice(0,-5);
   const url='https://churchatgarrett.org'+route;
   assert(sitemap.includes('<loc>'+url+'</loc>'), 'Missing sitemap entry: '+url);

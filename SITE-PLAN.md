@@ -1,5 +1,7 @@
 # Church at Garrett | Website and app plan
 
+**Implementation update, December 2026** — The integrated build now includes [My Church](MY-CHURCH.md) at `/my-church`. Use `npm start` for the connected app or `npm run demo` for an isolated local preview. The original planning notes and file-only walkthrough below are historical. The implementation uses Apps Script, private Sheets, email codes and a same-origin server function.
+
 **Selected design — The Welcome (A)**
 
 A first-time visitor should be able to find the church and walk in on Sunday without creating an account. A returning member or staff person should be able to reach the future app from the same navigation on any page.

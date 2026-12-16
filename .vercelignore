@@ -7,6 +7,10 @@ site/
 *.mp4
 *.md
 *.html
+!pwa/index.html
+google/
+test/
+preview.cjs
 /*.jpg
 assets/*.webp
 

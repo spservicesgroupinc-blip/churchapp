@@ -1,10 +1,10 @@
 # Church at Garrett on Vercel
 
-Use this directory as the project root. The Vercel settings in vercel.json select the static preset, skip dependency installation and run npm run build on Node 24. The only published folder is dist. The site needs no credentials or third-party build dependencies.
+Use this directory as the project root. Vercel builds the public files in dist and runs api/church.js as a server function. Set the two private environment variables in [My Church setup](MY-CHURCH.md) before deploying. The build needs no third-party dependencies.
 
 ## Before launch
 
-1. Build a preview first. The floating menu opens from the left. The desktop shortcuts sit in a side rail and mobile shortcuts stay at the bottom. When loginUrl in app.config.json is null, the deployed version has no account link. The local review site includes a walkthrough. Configure only an approved HTTPS app sign-in address when available.
+1. Build a preview first. The My Church link should open /my-church on the same host. The older file-only review and static staging exports still use app.config.json. Run npm start to review the integrated site and app.
 2. Test service times, the contact email draft, Facebook, calendar access and the FaithTeams recipient. The contact form opens the user's mail app. It does not submit to a server.
 3. Preserve the 15 MP3s under the existing /mt-content/uploads locations or update archive.json to an independent media host before moving churchatgarrett.org. Vercel previews play from the old host. The audio files are not in this bundle.
 4. Confirm the existing team photo of Pastor Tom and Laurie as the fallback for the missing homepage portrait. Review the original church copy and supply a working privacy notice. The original privacy link returned 404.

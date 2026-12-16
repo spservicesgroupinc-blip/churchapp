@@ -66,7 +66,8 @@ function link(to, text, cls='textlink', symbol='arrow') {
   return `<a class="${cls}" href="${href}" ${href.startsWith('https:')?'target="_blank" rel="noopener"':''}>${text}${symbol?icon(symbol):''}</a>`;
 }
 const brand = '<a href="#home" aria-label="Church at Garrett home" class="brand"><img alt="Church at Garrett · A Community Church" src="assets/logo.png"></a>';
-const login = preview || loginUrl ? `<a class="login" href="${loginUrl || '#login'}">${icon('user')}Log In</a>` : '';
+const login = vercel ? `<a class="login" href="/my-church">${icon('user')}My Church</a>` :
+  preview || loginUrl ? `<a class="login" href="${loginUrl || '#login'}">${icon('user')}Log In</a>` : '';
 const quickLinks=[['visit','pin','Visit'],['watch','play','Watch'],['calendar','calendar','Calendar'],['give','heart','Give']];
 const header = `<nav class="rail" aria-label="Main">
   <button type="button" aria-label="Open menu" class="toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="drawer">${icon('menu')}Menu</button>
@@ -292,6 +293,21 @@ function writePage(id, variant='welcome') {
 }
 for (const id of ['home',...Object.keys(pages)]) writePage(id);
 if(vercel){
+  fs.mkdirSync(output+'pwa',{recursive:true});
+  const hash=require('node:crypto').createHash('sha256');
+  const shell=fs.readFileSync('pwa/index.html','utf8');
+  fs.writeFileSync(output+'my-church.html',shell);
+  const content='const church='+JSON.stringify({links,address,welcome:h.message.split(' Take a look')[0].replace('"',''),videos,audio})+';';
+  fs.writeFileSync(output+'pwa/content.js',content);
+  hash.update(shell).update(content);
+  for(const f of ['app.js','church.css','icon-192.png','icon-512.png','app.webmanifest']){
+    const bytes=fs.readFileSync('pwa/'+f);
+    fs.writeFileSync(output+'pwa/'+f,bytes);
+    hash.update(bytes);
+  }
+  for(const f of ['chapel.jpg','tom.jpg','fonts/newsreader.woff2','fonts/dm-sans.woff2']) hash.update(fs.readFileSync('assets/'+f));
+  const worker=fs.readFileSync('pwa/sw.js','utf8');
+  fs.writeFileSync(output+'my-church-sw.js',worker.replace('__VERSION__',hash.update(worker).digest('hex').slice(0,16)));
   const urls = ['home',...Object.keys(pages)].map(id=>`  <url><loc>${origin}${route(id)}</loc></url>`);
   fs.writeFileSync(output+'sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

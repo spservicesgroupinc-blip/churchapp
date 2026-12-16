@@ -6,7 +6,9 @@
   "scripts": {
     "build": "node build.cjs --vercel && node verify.cjs",
     "review": "node build.cjs",
-    "lint": "node --check build.cjs && node --check verify.cjs && node --check church.js",
-    "test": "npm run lint && npm run build"
+    "start": "npm run build && node --env-file-if-exists=.env.local preview.cjs",
+    "demo": "npm run build && node preview.cjs --demo",
+    "lint": "node --check build.cjs && node --check verify.cjs && node --check church.js && node --check pwa/app.js && node --check pwa/sw.js && node --check api/church.js",
+    "test": "npm run lint && node --test test/church.test.cjs && npm run build"
   }
 }
